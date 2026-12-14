@@ -4,15 +4,19 @@ import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { ArrowDown, ArrowDownToLine, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { profile } from '@/content/profile';
 
 const Portrait = dynamic(() => import('./studio-canvas').then((module) => module.PortraitCanvas), { ssr: false });
 const Workspace = dynamic(() => import('./studio-canvas').then((module) => module.WorkspaceCanvas), { ssr: false });
 const announceFrame = () => window.dispatchEvent(new Event('studio-frame'));
+let entrancePlayed = false;
 
 export function StudioStory() {
   const stage = useRef<HTMLElement>(null);
+  const aim = useRef<((x: number, y: number) => void) | null>(null);
   const progress = useRef(0);
   const pointer = useRef({ x: 0, y: 0 });
   const [portrait, setPortrait] = useState(false);
@@ -24,65 +28,104 @@ export function StudioStory() {
   const losePortrait = useCallback(() => { setPortraitReady(false); setPortrait(false); }, []);
   const loseWorkshop = useCallback(() => { setWorkshopReady(false); setWorkshop(false); }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = stage.current;
-    if (!element) return;
-    const desktop = matchMedia('(min-width: 870px) and (prefers-reduced-motion: no-preference)');
-    let dispose: (() => void) | undefined;
-    let timer = 0;
-    let generation = 0;
+    const root = element?.closest<HTMLElement>('.field-studio');
+    if (!element || !root) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const media = gsap.matchMedia(root);
 
-    function configure() {
-      if (!element) return;
-      const active = ++generation;
-      dispose?.();
-      clearTimeout(timer);
-      element.classList.remove('is-directed');
-      element.style.setProperty('--cut-progress', '0');
-      setPortrait(false); setWorkshop(false); setPortraitReady(false); setWorkshopReady(false);
-      if (!desktop.matches) return;
-      element.classList.add('is-directed');
-      const memory = (navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } });
-      const enable3D = Boolean(window.WebGL2RenderingContext && (memory.deviceMemory ?? 8) >= 4 && !memory.connection?.saveData && !new URLSearchParams(location.search).has('still'));
-      if (enable3D) timer = window.setTimeout(() => { if (active === generation) setPortrait(true); }, 380);
-      Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
-        if (active !== generation) return;
-        gsap.registerPlugin(ScrollTrigger);
-        const context = gsap.context(() => {
-          if (window.scrollY < 40) {
-            const entry = gsap.timeline({ defaults: { ease: 'power3.out' } });
-            entry.from('.studio-ambient', { opacity: .18, duration: .8 }, 0)
-              .from('.studio-name span', { clipPath: 'inset(0 0 100% 0)', yPercent: 24, duration: .72, stagger: .085, clearProps: 'clipPath,transform' }, .10)
-              .from('.studio-portrait-entry', { scale: 1.075, y: 20, duration: .75, clearProps: 'transform' }, .20)
-              .from('.studio-hero-meta,.studio-controls', { clipPath: 'inset(100% 0 0 0)', y: 8, duration: .44, stagger: .075, clearProps: 'clipPath,transform' }, .33);
-          }
-          let mounted = false;
-          const update = (self: { progress: number }) => {
-            progress.current = self.progress;
-            element.style.setProperty('--cut-progress', self.progress.toFixed(4));
-            if (!mounted && enable3D && self.progress > .29) { mounted = true; setWorkshop(true); }
+    media.add({
+      all: 'all',
+      animated: '(prefers-reduced-motion: no-preference)',
+      desktop: '(min-width: 870px)',
+      pointer: '(hover: hover) and (pointer: fine)',
+    }, ({ conditions }) => {
+      const { animated, desktop, pointer: finePointer } = conditions ?? {};
+      if (!animated) {
+        entrancePlayed = true;
+        root.dataset.intro = 'ready';
+        return;
+      }
+
+      const memory = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+      const enable3D = Boolean(desktop && window.WebGL2RenderingContext && (memory.deviceMemory ?? 8) >= 4 &&
+        !memory.connection?.saveData && !new URLSearchParams(location.search).has('still'));
+      const names = Array.from(root.querySelectorAll('.studio-name span'));
+      const portraitLayer = root.querySelector('.studio-portrait-entry');
+      const controls = root.querySelectorAll('.studio-top nav a,.studio-hero-meta,.studio-controls a');
+      let track: ScrollTrigger | undefined;
+      let mounted = false;
+      let stopAiming: (() => void) | undefined;
+      let active = false;
+
+      const startInteraction = () => {
+        if (active) return;
+        active = true;
+        root.dataset.intro = 'ready';
+        if (enable3D) setPortrait(true);
+        if (finePointer) {
+          const render = () => {
+            element.style.setProperty('--subject-x', pointer.current.x.toFixed(3));
+            element.style.setProperty('--subject-y', pointer.current.y.toFixed(3));
             announceFrame();
           };
-          const track = ScrollTrigger.create({ trigger: element, start: 'top top', end: 'bottom bottom', onUpdate: update, onRefresh: update });
-          update(track);
-        }, element);
-        dispose = () => context.revert();
-      }).catch(() => element.classList.remove('is-directed'));
-    }
+          const moveX = gsap.quickTo(pointer.current, 'x', { duration: .4, ease: 'power4.out', onUpdate: render });
+          const moveY = gsap.quickTo(pointer.current, 'y', { duration: .4, ease: 'power4.out', onUpdate: render });
+          aim.current = (x, y) => { moveX(x); moveY(y); };
+          stopAiming = () => { moveX.tween.kill(); moveY.tween.kill(); };
+        }
+        const update = (self: { progress: number }) => {
+          progress.current = self.progress;
+          element.style.setProperty('--cut-progress', self.progress.toFixed(4));
+          if (!mounted && enable3D && self.progress > .29) { mounted = true; setWorkshop(true); }
+          announceFrame();
+        };
+        track = ScrollTrigger.create({ trigger: element, start: 'top top', end: desktop ? 'bottom bottom' : 'bottom 24%', onUpdate: update, onRefresh: update });
+        update(track);
+      };
 
-    configure();
-    desktop.addEventListener('change', configure);
-    return () => { generation++; dispose?.(); clearTimeout(timer); desktop.removeEventListener('change', configure); };
+      if (desktop) element.classList.add('is-directed');
+      const entrance = !entrancePlayed && window.scrollY < 40 && !location.hash && portraitLayer
+        ? gsap.timeline({ defaults: { ease: 'power4.out' }, onStart: () => { entrancePlayed = true; }, onComplete: startInteraction })
+          .fromTo(names, { x: (index: number) => (index === 0 ? -1 : 1) * innerWidth * 1.05 }, { x: 0, duration: .7, clearProps: 'transform' }, 0)
+          .fromTo(portraitLayer, { y: Math.max(650, innerHeight) * 1.05 }, { y: 0, duration: .8, clearProps: 'transform' }, 1)
+          .fromTo(element, { '--portrait-shadow': 0 }, { '--portrait-shadow': 1, duration: .4, clearProps: '--portrait-shadow' }, 1.4)
+          .fromTo(controls, { y: 9, opacity: 0 }, { y: 0, opacity: 1, duration: .25, stagger: { amount: .15 }, clearProps: 'opacity,transform' }, 1.6)
+        : null;
+
+      if (entrance) root.dataset.intro = 'running';
+      else { entrancePlayed = true; startInteraction(); }
+      // Keyboard users can act immediately if focus reaches an entrance control.
+      const revealOnFocus = () => entrance?.progress(1);
+      root.addEventListener('focusin', revealOnFocus);
+      return () => {
+        root.removeEventListener('focusin', revealOnFocus);
+        entrance?.kill();
+        track?.kill();
+        stopAiming?.();
+        element.classList.remove('is-directed');
+        element.style.removeProperty('--cut-progress');
+        element.style.removeProperty('--subject-x');
+        element.style.removeProperty('--subject-y');
+        aim.current = null;
+        pointer.current = { x: 0, y: 0 };
+        progress.current = 0;
+        // Keep ready flags together with the conditional WebGL mounts when preferences change.
+        queueMicrotask(() => {
+          if (element.isConnected && !element.classList.contains('is-directed')) {
+            setPortrait(false); setWorkshop(false); setPortraitReady(false); setWorkshopReady(false);
+          }
+        });
+      };
+    });
+    return () => media.revert();
   }, []);
 
   return <>
     <section id="studio-opening" className="studio-story" ref={stage} aria-labelledby="studio-name" onPointerMove={(event) => {
-      if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      pointer.current = { x: event.clientX / innerWidth * 2 - 1, y: 1 - event.clientY / innerHeight * 2 };
-      stage.current?.style.setProperty('--subject-x', pointer.current.x.toFixed(3));
-      stage.current?.style.setProperty('--subject-y', pointer.current.y.toFixed(3));
-      announceFrame();
-    }}>
+      if (event.pointerType === 'mouse') aim.current?.(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2);
+    }} onPointerLeave={() => aim.current?.(0, 0)}>
       <div className="studio-stage">
         <div className="studio-ambient" aria-hidden="true" />
         <div className="studio-hero-meta"><span className="studio-key" /> AI &amp; Full Stack Engineer</div>

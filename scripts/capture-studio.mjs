@@ -1,11 +1,12 @@
 ﻿import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const base = process.argv[2] || 'http://127.0.0.1:3122';
-const output = 'reports/studio-preview';
+const output = 'reports/studio-cinematic';
 const cases = [['wide',1920,1080], ['desktop',1440,900], ['tablet',768,1024], ['mobile',390,844]];
 const variants = process.argv.includes('--draft') ? [cases[1], cases[3]] :
   [...cases, ...cases.map(([name,w,h]) => [`${name}-reduced`,w,h,'reduce']), ['fallback',1440,900,'no-preference',true]];
@@ -25,6 +26,7 @@ try {
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     await page.goto(`${base}/studio-preview${fallback ? '?still=1' : ''}`);
     await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(() => document.querySelector('.field-studio')?.dataset.intro === 'ready');
     const directed = width >= 870 && motion !== 'reduce';
     if (directed && !fallback) await ready(page, 'portrait');
     await page.waitForTimeout(1150);
@@ -39,6 +41,7 @@ try {
     let pointer;
     if (directed) {
       await page.mouse.move(width*.76,height*.37);
+      await page.waitForFunction(() => Number(document.querySelector('.studio-story')?.style.getPropertyValue('--subject-x')) > .45);
       pointer = Number(await page.locator(selector).evaluate(el => el.style.getPropertyValue('--subject-x')));
       await page.mouse.move(width*.5,height*.5);
     }
@@ -69,6 +72,22 @@ try {
     });
     const study = await page.getByRole('link',{name:'Read the case study'}).getAttribute('href');
     const caseStatus = (await page.request.get(`${base}${study}`)).status();
+    if (name === 'desktop' || name === 'mobile') {
+      const evently = page.locator('#studio-evently');
+      await evently.getByRole('button',{name:'Next screenshot'}).click();
+      assert.equal(await evently.locator('.gallery-caption').textContent(),'Booking dialog');
+      await evently.getByRole('button',{name:'Open screenshot full size'}).click();
+      await evently.getByRole('dialog',{name:'Booking dialog'}).waitFor();
+      await page.keyboard.press('Escape');
+      await evently.getByRole('tab',{name:'Discover'}).focus();
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await evently.getByRole('tab',{name:'Validate'}).getAttribute('aria-selected'),'true');
+      assert.equal(await page.locator('#studio-plantx .studio-field-index li').count(),7);
+      assert.equal(await page.locator('#studio-archive').getByRole('link',{name:'Live demo'}).count(),1);
+      await page.getByRole('button',{name:'Backend Development'}).click();
+      await page.locator('.skill-details').getByText('FastAPI',{exact:true}).waitFor();
+      await page.getByRole('link',{name:'Email me'}).waitFor();
+    }
     const axe = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
     const violations = axe.violations.map(({id,nodes}) => ({id,targets:nodes.map(({target})=>target)}));
     const passed = !stats.overflow && stats.directed === directed && (!directed || (pointer > .45 && progress.every((p,i)=>Math.abs(p-[.26,.55,.87][i])<.02))) &&
@@ -85,7 +104,7 @@ try {
     const context = await browser.newContext({viewport:{width:1440,height:900},recordVideo:{dir:recordings,size:{width:1152,height:720}}});
     const page = await context.newPage();
     await page.goto(`${base}/studio-preview`);
-    await ready(page,'portrait');
+    await page.waitForFunction(() => document.querySelector('.field-studio')?.dataset.intro === 'ready');
     await page.mouse.move(975,350,{steps:25});
     await page.waitForTimeout(600);
     await page.evaluate(async () => {

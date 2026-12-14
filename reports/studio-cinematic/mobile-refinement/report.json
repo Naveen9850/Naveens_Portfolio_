@@ -1,0 +1,148 @@
+{
+  "target": "http://127.0.0.1:3122/studio-preview",
+  "url": "http://127.0.0.1:3122/studio-preview",
+  "at": "2026-12-14T07:20:28.517Z",
+  "stops": [
+    0,
+    5,
+    9,
+    48,
+    80,
+    100
+  ],
+  "views": {
+    "mobile": {
+      "viewport": "390x844",
+      "motion": "no-preference",
+      "shots": [
+        {
+          "stop": "0%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-cinematic\\mobile-refinement\\mobile-000.png",
+          "scrollY": 0,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "5%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-cinematic\\mobile-refinement\\mobile-005.png",
+          "scrollY": 440,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "9%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-cinematic\\mobile-refinement\\mobile-009.png",
+          "scrollY": 793,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "48%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-cinematic\\mobile-refinement\\mobile-048.png",
+          "scrollY": 4228,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "80%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-cinematic\\mobile-refinement\\mobile-080.png",
+          "scrollY": 7047,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "100%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-cinematic\\mobile-refinement\\mobile-100.png",
+          "scrollY": 8809,
+          "reached": true,
+          "sameAsPrevious": false
+        }
+      ],
+      "sideways": {
+        "sideways": false,
+        "culprits": []
+      },
+      "title": "Field Studio | Centered Portrait Preview | Naveen Mustipalli",
+      "screens": 11.4,
+      "ground": {
+        "html": "rgba(0, 0, 0, 0)",
+        "body": "rgb(8, 9, 11)"
+      },
+      "loadedFonts": [
+        "Geist Variable",
+        "IBM Plex Mono"
+      ],
+      "h1": {
+        "text": "Naveen Mustipalli",
+        "font": "Geist Variable",
+        "fontDeclared": true,
+        "fontLoaded": true
+      },
+      "videos": [],
+      "brokenImages": [],
+      "reducedMotionRules": true,
+      "foreignMedia": {},
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "abortedRequests": 0,
+      "httpErrors": []
+    },
+    "reduced": {
+      "viewport": "390x844",
+      "motion": "reduce",
+      "shots": [
+        {
+          "stop": "0%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-cinematic\\mobile-refinement\\reduced-000.png",
+          "scrollY": 0,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "50%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-cinematic\\mobile-refinement\\reduced-050.png",
+          "scrollY": 4405,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "100%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-cinematic\\mobile-refinement\\reduced-100.png",
+          "scrollY": 8809,
+          "reached": true,
+          "sameAsPrevious": false
+        }
+      ],
+      "sideways": {
+        "sideways": false,
+        "culprits": []
+      },
+      "title": "Field Studio | Centered Portrait Preview | Naveen Mustipalli",
+      "screens": 11.4,
+      "ground": {
+        "html": "rgba(0, 0, 0, 0)",
+        "body": "rgb(8, 9, 11)"
+      },
+      "loadedFonts": [
+        "Geist Variable",
+        "IBM Plex Mono"
+      ],
+      "h1": {
+        "text": "Naveen Mustipalli",
+        "font": "Geist Variable",
+        "fontDeclared": true,
+        "fontLoaded": true
+      },
+      "videos": [],
+      "brokenImages": [],
+      "reducedMotionRules": true,
+      "foreignMedia": {},
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "abortedRequests": 0,
+      "httpErrors": []
+    }
+  }
+}
