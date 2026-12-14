@@ -182,3 +182,9 @@ export const archive = [
   { title: 'Virtual Hub', category: 'Real-time collaboration', description: 'Synchronized video, chat and calls with SQL-backed storage.' },
   { title: 'Smart Contracts', category: 'Blockchain development', description: 'Solidity implementation and testing using Remix and MetaMask.' },
 ] as const;
+
+export const earlierPortfolioProjects = [
+  { title: 'Custom Object Detection', category: 'Computer vision', description: 'YOLO-based object detection using Roboflow for dataset annotation and Google Colab for training.' },
+  { title: 'SmartVision Image Classifier', category: 'Deep learning', description: 'Image classification using TensorFlow, CNNs, and MobileNetV2 transfer learning.' },
+  { title: 'Responsive AI Chatbot', category: 'AI and NLP', description: 'Python chatbot with natural language processing and a designed conversational flow.' },
+] as const;

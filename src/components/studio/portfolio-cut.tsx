@@ -1,15 +1,14 @@
 ﻿import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDownToLine, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { archive, cropLabels, eventlyMetrics, projects, type Project } from '@/content/projects';
-import { experience, profile } from '@/content/profile';
+import { archive, cropLabels, earlierPortfolioProjects, eventlyMetrics, projects, type Project } from '@/content/projects';
+import { profile } from '@/content/profile';
 import { ProcessSteps } from '@/components/technical';
-import { CutDirector, Evidence, Instrument, SkillCircuit, Trace } from './cut-motion';
+import { CutDirector, Evidence, Instrument, Trace } from './cut-motion';
+import { PortfolioBackground, PortfolioSkills } from './portfolio-profile';
 
 const [law,evently,plantx,kvolt,payments,fineTuning] = projects;
-const chronological = experience.slice(0,3);
-const achievements = experience[3];
 
 function Chapter({ id, kind, children }: { id: string; kind: string; children: ReactNode }) {
   return <section id={id} className={`cut cut-${kind}`} data-cut={kind} aria-labelledby={`${id}-title`}>
@@ -37,10 +36,11 @@ export function PortfolioCut() {
         <p className="cut-label">About Naveen Mustipalli</p>
         <h2 id="about-title"><span>I build AI</span><span>systems.</span></h2>
         <p>{profile.summary}</p>
-        <nav className="cut-jumps" aria-label="Portfolio chapters"><a href="#studio-work">Selected work</a><a href="#skills">Technical skills</a><a href="#experience">Experience</a><a href="#studio-contact">Contact</a></nav>
+        <nav className="cut-jumps" aria-label="Portfolio chapters"><a href="#skills">Technical skills</a><a href="#studio-work">Selected work</a><a href="#experience">Experience</a><a href="#education">Education</a><a href="#achievements">Certificates</a><a href="#studio-contact">Contact</a></nav>
       </div>
       <span className="cut-intro-line" aria-hidden="true" />
     </Chapter>
+    <PortfolioSkills />
 
     <Chapter id="architecture-home" kind="trace-stage">
       <div className="cut-trace-head">
@@ -90,24 +90,14 @@ export function PortfolioCut() {
           </li>)}
           <li data-reel-item="" className="cut-archive-frame" id="studio-archive">
             <h3>Project archive</h3>
-            <ul>{archive.map(project=><li key={project.title}><div><h4>{project.title}</h4><p>{project.description}</p></div>{'repo' in project&&<div className="cut-archive-links"><a href={project.repo}>Source <ArrowUpRight size={14} aria-hidden="true"/></a><a href={project.demo}>Live demo <ArrowUpRight size={14} aria-hidden="true"/></a></div>}</li>)}</ul>
+            <ul>{[...archive,...earlierPortfolioProjects].map(project=><li key={project.title}><div><h4>{project.title}</h4><p>{project.description}</p></div>{'repo' in project&&<div className="cut-archive-links"><a href={project.repo}>Source <ArrowUpRight size={14} aria-hidden="true"/></a><a href={project.demo}>Live demo <ArrowUpRight size={14} aria-hidden="true"/></a></div>}</li>)}</ul>
           </li>
         </ol>
       </div>
       <div className="cut-reel-progress" aria-hidden="true"><span/></div>
     </Chapter>
 
-    <Chapter id="skills" kind="skills">
-      <div className="cut-skills-title"><p className="cut-label">Technical skills</p><h2 id="skills-title">Tools I use<em>.</em></h2><p>Select a group to trace how the tools fit into my work.</p></div>
-      <div className="cut-skill-map"><SkillCircuit /></div>
-    </Chapter>
-
-    <Chapter id="experience" kind="record">
-      <div className="cut-record-title"><p className="cut-label">Professional background</p><h2 id="experience-title">Experience &amp;<br />education.</h2><a className="cut-link" href={profile.resume} download>Download résumé <ArrowDownToLine size={16} aria-hidden="true" /></a></div>
-      <ol className="cut-record-list">{chronological.map(item=><li key={item.title}><span className="cut-label">{item.date}</span><h3>{item.title}</h3><strong>{item.place}</strong><p>{item.description}</p></li>)}
-        <li id="achievements"><span className="cut-label">Achievements</span><h3>{achievements.title}</h3><strong>{achievements.place}</strong><p>{achievements.description}</p></li>
-      </ol>
-    </Chapter>
+    <PortfolioBackground />
 
     <Chapter id="studio-process" kind="process">
       <div><p className="cut-label">Engineering process</p><h2 id="studio-process-title">How I build.</h2></div>

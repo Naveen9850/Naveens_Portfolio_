@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
@@ -7,7 +7,6 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { ProjectImage, Stage } from '@/content/projects';
-import { skills } from '@/content/profile';
 
 const RetrievalRig = dynamic(() => import('./retrieval-rig').then(module => module.RetrievalRig), { ssr: false });
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
@@ -165,32 +164,5 @@ export function Instrument() {
     <Image src="/media/overhaul/retrieval.webp" width={1260} height={890} alt="An original Blender model of the retrieval instrument with five mounted modules" unoptimized />
     {render && <div className="cut-instrument-live"><RetrievalRig inspect={inspect} holder={holder} onReady={() => setLive(true)} onError={() => {setLive(false);setRender(false);}} /></div>}
     {live && <button type="button" aria-pressed={inspect} onClick={() => setInspect(!inspect)}>{inspect?'Close exploded view':'Explode the modules'}</button>}
-  </div>;
-}
-
-export function SkillCircuit() {
-  const [active,setActive] = useState(0);
-  return <div className="cut-circuit">
-    <div className="cut-circuit-switches" role="group" aria-label="Select a technical discipline">
-      {skills.map((skill,index) => <button key={skill.name} type="button" aria-pressed={active===index} onClick={() => setActive(index)}>{skill.short}</button>)}
-    </div>
-    <svg className="cut-circuit-art" viewBox="0 0 512 240" aria-hidden="true">
-      {skills.map((skill,index) => {
-        const left = index<4;
-        const y = (index%4)*52+43;
-        const path = `M${left?7:505} ${y}H${left?92:420}L${left?167:345} 120H256`;
-        return <g key={skill.name} data-current={active===index}>
-          <path className="cut-circuit-base" d={path} />
-          <path className="cut-circuit-signal" d={path} pathLength="1" />
-          <circle cx={left?7:505} cy={y} r="4" />
-        </g>;
-      })}
-      <path className="cut-circuit-core" d="M256 84L291 103V137L256 156L221 137V103Z" />
-      <circle className="cut-circuit-terminal" cx="256" cy="120" r="6" />
-    </svg>
-    <div className="cut-circuit-detail" aria-live="polite"><h3>{skills[active].name}</h3><p>{skills[active].items.join(' · ')}</p></div>
-    <details><summary>Read the complete toolkit</summary>
-      <dl>{skills.map(skill => <div key={skill.name}><dt>{skill.name}</dt><dd>{skill.items.join(', ')}</dd></div>)}</dl>
-    </details>
   </div>;
 }

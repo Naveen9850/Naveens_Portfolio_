@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const base=process.argv[2]||'http://127.0.0.1:3123';
-const output='reports/studio-overhaul';
+const output='reports/portfolio-resume-details';
 const draft=process.argv.includes('--draft');
 const interactionsOnly=process.argv.includes('--interactions');
 const motionOnly=process.argv.includes('--motion');
@@ -78,9 +78,14 @@ try {
     const reel=await desktop.locator('.cut-reel-window').boundingBox();
     const link=await desktop.getByRole('link',{name:'Live demo',exact:true}).boundingBox();
     assert(reel && link && link.x>=reel.x && link.x+link.width<=reel.x+reel.width+1);
-    await sceneAt(desktop,'#skills',.48);
-    await desktop.getByRole('button',{name:'Backend',exact:true}).click();
-    await desktop.locator('.cut-circuit-detail').getByText(/FastAPI/).waitFor();
+    const skills=desktop.locator('#skills');
+    assert.equal(await skills.getByRole('heading',{level:3}).count(),6);
+    await skills.getByText('FastAPI',{exact:true}).waitFor();
+    await skills.getByText('Java',{exact:true}).waitFor();
+    await desktop.locator('#experience').getByRole('heading',{name:'AI Internship',exact:true}).waitFor();
+    await desktop.locator('#education').getByText('RGUKT-IIIT Srikakulam',{exact:true}).waitFor();
+    assert.equal(await desktop.locator('#certificates').getByRole('listitem').count(),3);
+    await desktop.locator('#studio-archive').getByRole('heading',{name:'SmartVision Image Classifier'}).waitFor({state:'attached'});
     await sceneAt(desktop,'#studio-evently',.51);
     await desktop.locator('#studio-evently').getByRole('button',{name:'Next application screenshot'}).click();
     await desktop.locator('#studio-evently').getByText('Event catalog',{exact:true}).waitFor();
@@ -100,7 +105,7 @@ try {
     await page.waitForFunction(()=>document.querySelector('.field-studio').dataset.intro==='ready');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,name);
     await capture(page,`${name}-hero`);
-    for(const id of (draft?['studio-work','studio-evently','studio-technical']:chapters)){
+    for(const id of (draft?['skills','experience','education','achievements']: [...chapters,'skills','experience','education','achievements'])){
       await page.locator('#'+id).evaluate(el=>{const y=el.getBoundingClientRect().top+scrollY;scrollTo({top:y,behavior:'instant'});});
       await page.waitForTimeout(140);
       await capture(page,`${name}-${id}`);
@@ -114,7 +119,7 @@ try {
     }
     await context.close();
   }
-  if (!motionOnly) await writeFile(`${output}/interaction-checks.json`,JSON.stringify({desktop:['Exploded view','Legal screenshots','Reversible path','Keyboard reel','Skill circuit','Evently gallery'],other:['1920 × 1080','768 × 1024','390 × 844','Reduced motion','WCAG A/AA mobile and reduced']},null,2)+'\n');
+  if (!motionOnly) await writeFile(`${output}/interaction-checks.json`,JSON.stringify({desktop:['Exploded view','Legal screenshots','Reversible path','Keyboard reel','Visible skills groups','Experience, education and certificates','Evently gallery'],other:['1920 × 1080','768 × 1024','390 × 844','Reduced motion','WCAG A/AA mobile and reduced']},null,2)+'\n');
   if (!interactionsOnly) console.log(`${results.length} direct chapter checkpoints verified.`);
   if (!motionOnly) console.log('Interactions and responsive views passed.');
 } finally { await browser.close(); }

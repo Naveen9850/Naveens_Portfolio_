@@ -28,6 +28,31 @@ export const experience = [
   { date: 'Professional development', title: 'Certifications & Leadership', place: 'NPTEL · AIMER Society · Innovation Club', description: 'Programming in Java, chatbot development and cybersecurity fundamentals. Participated in AI-Quest and helped organize coding challenges and quizzes as Resource Head.' },
 ] as const;
 
+export const portfolioSkillGroups = [
+  { id: 'ai', name: 'AI & machine learning', items: ['RAG', 'Generative AI', 'Deep learning', 'Computer vision', 'PyTorch', 'TensorFlow', 'CNNs', 'MobileNetV2', 'ResNet50', 'QLoRA', 'Model evaluation'] },
+  { id: 'languages', name: 'Languages', items: ['Python', 'JavaScript', 'Java', 'SQL', 'Solidity', 'HTML', 'CSS'] },
+  { id: 'frameworks', name: 'Frameworks & libraries', items: ['React', 'Next.js', 'FastAPI', 'Tailwind CSS', 'Bootstrap', 'LangGraph', 'LangChain', 'Ollama', 'ChromaDB', 'SQLAlchemy'] },
+  { id: 'cloud', name: 'Cloud, DevOps & testing', items: ['AWS', 'Vercel', 'Google Colab', 'Roboflow', 'Git', 'TDD', 'Pytest', 'Docker (basic)', 'Kubernetes (basic)'] },
+  { id: 'blockchain', name: 'Blockchain', items: ['Smart contracts', 'Solidity', 'Ethereum', 'DApps', 'Remix', 'MetaMask'] },
+  { id: 'team', name: 'Leadership & teamwork', items: ['Leadership', 'Technical coordination', 'Problem-solving', 'Adaptability'] },
+] as const;
+
+export const earlierEducation = [
+  { title: 'Pre-University Course', institution: 'RGUKT-IIIT Srikakulam', date: '2020–2022', result: '91%' },
+  { title: 'Secondary School Certificate', institution: 'The Central School, Andhra Pradesh', date: '2020', result: '99%' },
+] as const;
+
+export const additionalExperience = [
+  { title: 'AI Internship', place: 'AIMER Society · APSCHE', description: 'Gained practical experience with AI tools and their applications.' },
+  { title: 'Resource Head, Innovation Club', place: 'KKR & KSR Institute of Technology & Sciences', description: 'Organized Techie Brains and coordinated coding challenges and technical quizzes.' },
+] as const;
+
+export const credentials = [
+  { title: 'Programming in Java', issuer: 'NPTEL', description: 'Object-oriented programming, exception handling, and multithreading.' },
+  { title: 'Chatbot Development', issuer: null, description: 'Conversational flows, natural language processing, and messaging integration.' },
+  { title: 'Cybersecurity Fundamentals', issuer: null, description: 'Threat identification, phishing awareness, and foundational security operations.' },
+] as const;
+
 export const process = [
   { title: 'Frame the problem', detail: 'Define the user, the behavior they need, and the evidence that will show whether the solution works.' },
   { title: 'Design the boundaries', detail: 'Decide where state belongs, how data moves, and what each part of the system can guarantee.' },
