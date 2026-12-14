@@ -48,4 +48,4 @@ npm.cmd run start -- --port 3122
 node scripts/capture-studio.mjs http://127.0.0.1:3122
 ```
 
-Review the walkthrough for timing and the fixed-position browser captures for composition. The desktop test checks pointer input, measured GSAP progress, and loaded WebGL scenes. Each layout checks overflow, the keyboard-operated screenshot selector, the case-study route, browser errors, and automated WCAG A/AA rules. Automated checks complement visual review and do not constitute a full accessibility or hardware performance audit.
+The walkthrough speeds up the browser's opening wait and plays the scroll sequence at recorded speed. Use the live route to judge the timing of the entrance. The desktop test checks pointer input, measured GSAP progress, and loaded WebGL scenes. Each layout checks overflow, the keyboard-operated screenshot selector, the case-study route, browser errors, and automated WCAG A/AA rules.
