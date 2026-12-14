@@ -1,0 +1,229 @@
+{
+  "target": "http://127.0.0.1:3122/studio-preview",
+  "url": "http://127.0.0.1:3122/studio-preview",
+  "at": "2026-12-14T06:44:13.992Z",
+  "stops": [
+    0,
+    14,
+    30,
+    45,
+    70,
+    100
+  ],
+  "views": {
+    "desktop": {
+      "viewport": "1440x900",
+      "motion": "no-preference",
+      "shots": [
+        {
+          "stop": "first paint",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\desktop-first-paint.png"
+        },
+        {
+          "stop": "0%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\desktop-000.png",
+          "scrollY": 0,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "14%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\desktop-014.png",
+          "scrollY": 319,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "30%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\desktop-030.png",
+          "scrollY": 684,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "45%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\desktop-045.png",
+          "scrollY": 1026,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "70%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\desktop-070.png",
+          "scrollY": 1596,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "100%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\desktop-100.png",
+          "scrollY": 2280,
+          "reached": true,
+          "sameAsPrevious": false
+        }
+      ],
+      "sideways": {
+        "sideways": false,
+        "culprits": []
+      },
+      "title": "Field Studio | Centered Portrait Preview | Naveen Mustipalli",
+      "screens": 3.5,
+      "ground": {
+        "html": "rgba(0, 0, 0, 0)",
+        "body": "rgb(8, 9, 11)"
+      },
+      "loadedFonts": [
+        "Geist Variable",
+        "IBM Plex Mono"
+      ],
+      "h1": {
+        "text": "Naveen Mustipalli",
+        "font": "Geist Variable",
+        "fontDeclared": true,
+        "fontLoaded": true
+      },
+      "videos": [],
+      "brokenImages": [],
+      "reducedMotionRules": true,
+      "foreignMedia": {},
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "abortedRequests": 0,
+      "httpErrors": []
+    },
+    "mobile": {
+      "viewport": "390x844",
+      "motion": "no-preference",
+      "shots": [
+        {
+          "stop": "0%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\mobile-000.png",
+          "scrollY": 0,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "14%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\mobile-014.png",
+          "scrollY": 189,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "30%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\mobile-030.png",
+          "scrollY": 406,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "45%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\mobile-045.png",
+          "scrollY": 609,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "70%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\mobile-070.png",
+          "scrollY": 947,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "100%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\mobile-100.png",
+          "scrollY": 1353,
+          "reached": true,
+          "sameAsPrevious": false
+        }
+      ],
+      "sideways": {
+        "sideways": false,
+        "culprits": []
+      },
+      "title": "Field Studio | Centered Portrait Preview | Naveen Mustipalli",
+      "screens": 2.6,
+      "ground": {
+        "html": "rgba(0, 0, 0, 0)",
+        "body": "rgb(8, 9, 11)"
+      },
+      "loadedFonts": [
+        "Geist Variable",
+        "IBM Plex Mono"
+      ],
+      "h1": {
+        "text": "Naveen Mustipalli",
+        "font": "Geist Variable",
+        "fontDeclared": true,
+        "fontLoaded": true
+      },
+      "videos": [],
+      "brokenImages": [],
+      "reducedMotionRules": true,
+      "foreignMedia": {},
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "abortedRequests": 0,
+      "httpErrors": []
+    },
+    "reduced": {
+      "viewport": "1440x900",
+      "motion": "reduce",
+      "shots": [
+        {
+          "stop": "0%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\reduced-000.png",
+          "scrollY": 0,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "50%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\reduced-050.png",
+          "scrollY": 947,
+          "reached": true,
+          "sameAsPrevious": false
+        },
+        {
+          "stop": "100%",
+          "file": "C:\\Users\\navee\\Downloads\\portfolio-3D\\reports\\studio-preview\\scrolltide\\reduced-100.png",
+          "scrollY": 1894,
+          "reached": true,
+          "sameAsPrevious": false
+        }
+      ],
+      "sideways": {
+        "sideways": false,
+        "culprits": []
+      },
+      "title": "Field Studio | Centered Portrait Preview | Naveen Mustipalli",
+      "screens": 3.1,
+      "ground": {
+        "html": "rgba(0, 0, 0, 0)",
+        "body": "rgb(8, 9, 11)"
+      },
+      "loadedFonts": [
+        "Geist Variable",
+        "IBM Plex Mono"
+      ],
+      "h1": {
+        "text": "Naveen Mustipalli",
+        "font": "Geist Variable",
+        "fontDeclared": true,
+        "fontLoaded": true
+      },
+      "videos": [],
+      "brokenImages": [],
+      "reducedMotionRules": true,
+      "foreignMedia": {},
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "abortedRequests": 0,
+      "httpErrors": []
+    }
+  }
+}

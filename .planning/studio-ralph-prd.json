@@ -1,0 +1,36 @@
+﻿{
+  "project": "Centered portrait and studio preview",
+  "branchName": "codex/centered-studio",
+  "description": "Refine the hero, workspace transition, and single legal RAG exhibit for owner review.",
+  "userStories": [
+    {
+      "id": "STUDIO-01",
+      "title": "Keep the portrait and name legible",
+      "description": "As a visitor, I can recognize the portrait and read the name on desktop and mobile.",
+      "acceptanceCriteria": [
+        "The original cutout overlaps the name in the 1440 and 390 pixel browser captures",
+        "The desktop portrait becomes live and responds to pointer input",
+        "The reduced-motion variant displays the original cutout without a canvas",
+        "Typecheck passes"
+      ],
+      "priority": 1,
+      "passes": true,
+      "notes": "Corrected the portrait crossfade, the mobile overlap, and the desktop surname width."
+    },
+    {
+      "id": "STUDIO-02",
+      "title": "Connect the title to the workbench and legal RAG exhibit",
+      "description": "As a visitor, I can scroll into the workbench and inspect actual application screens.",
+      "acceptanceCriteria": [
+        "The scroll controller reports the expected progress at the split, handoff, and workspace checkpoints",
+        "The Blender scene becomes live in the full-motion desktop visit",
+        "The keyboard-operated Document analysis control loads and decodes the real screenshot",
+        "The case-study link returns HTTP 200",
+        "Typecheck passes"
+      ],
+      "priority": 2,
+      "passes": true,
+      "notes": "Timed the angled reveal, lit the workstation, and added an accessible screenshot selector."
+    }
+  ]
+}
