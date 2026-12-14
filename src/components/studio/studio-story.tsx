@@ -2,9 +2,8 @@
 
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { ArrowDown, ArrowDownToLine, ArrowUpRight } from 'lucide-react';
-import Link from 'next/link';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowDownToLine } from 'lucide-react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { profile } from '@/content/profile';
@@ -144,46 +143,4 @@ export function StudioStory() {
     </section>
     <section className="studio-static-bench" aria-labelledby="studio-bench-title"><div className="studio-static-copy"><div className="studio-index"><span /> 02 / The workbench</div><h2 id="studio-bench-title">How I work.</h2><p>{profile.summary}</p></div><Image src="/media/studio/field-studio.webp" width={1400} height={900} alt="Original Blender workstation with the legal research and document analysis interfaces on two monitors" unoptimized /></section>
   </>;
-}
-
-export function StudioProject() {
-  const [view,setView] = useState(0);
-  const screens = [
-    { label: 'Legal research', file: '/media/law-chat.webp', alt: 'The actual legal research interface' },
-    { label: 'Document analysis', file: '/media/law-documents.webp', alt: 'The actual document analysis interface, with details redacted' },
-    { label: 'Document intake', file: '/media/law-upload.webp', alt: 'The actual legal document intake interface' },
-  ];
-  const display = useRef<HTMLDivElement>(null);
-  const exhibit = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const element = exhibit.current;
-    if (!element) return;
-    let cancelled = false;
-    let dispose: (() => void) | undefined;
-    Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
-      if (cancelled) return;
-      gsap.registerPlugin(ScrollTrigger);
-      const motion = gsap.matchMedia();
-      motion.add('(min-width: 870px) and (prefers-reduced-motion: no-preference)', () => {
-        gsap.fromTo(element, { '--exhibit-depth': 1 }, {
-          '--exhibit-depth': 0, ease: 'none',
-          scrollTrigger: { trigger: element, start: 'top 94%', end: 'top 18%', scrub: true },
-        });
-      });
-      dispose = () => motion.revert();
-    }).catch(() => {});
-    return () => { cancelled = true; dispose?.(); };
-  }, []);
-  return <section id="studio-work" ref={exhibit} className="studio-project" aria-labelledby="studio-project-title">
-    <div className="studio-project-head"><div className="studio-index"><span /> Featured project</div><h2 id="studio-project-title">Multi-Agent RAG</h2><p>Built for Indian law, the system retrieves legislation and uses it to build competing arguments with citations.</p><Link className="studio-primary" href="/work/legal-rag">Read the case study <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
-    <div className="studio-project-visual" onPointerMove={(event) => {
-      if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const bounds = event.currentTarget.getBoundingClientRect();
-      display.current?.style.setProperty('--screen-x', `${((event.clientX-bounds.left)/bounds.width-.5)*8}deg`);
-      display.current?.style.setProperty('--screen-y', `${((event.clientY-bounds.top)/bounds.height-.5)*-6}deg`);
-    }} onPointerLeave={() => { display.current?.style.removeProperty('--screen-x'); display.current?.style.removeProperty('--screen-y'); }}>
-      <div className="studio-project-frame"><div className="studio-project-display" ref={display}><div className="studio-screen-frame"><Image src={screens[view].file} alt={screens[view].alt} width={1540} height={744} unoptimized /></div><div className="studio-screen-neck" /><div className="studio-screen-base" /></div></div>
-      <div className="studio-screen-controls" aria-label="Application views">{screens.map((screen,index) => <button key={screen.file} type="button" onClick={() => setView(index)} aria-pressed={index===view}>{screen.label}</button>)}</div>
-    </div>
-  </section>;
 }

@@ -1,0 +1,332 @@
+[
+  {
+    "id": "about",
+    "requested": 0,
+    "progress": 0,
+    "mask": "sticky"
+  },
+  {
+    "id": "about",
+    "requested": 0.25,
+    "progress": 0.25,
+    "mask": "sticky"
+  },
+  {
+    "id": "about",
+    "requested": 0.5,
+    "progress": 0.5,
+    "mask": "sticky"
+  },
+  {
+    "id": "about",
+    "requested": 0.75,
+    "progress": 0.75,
+    "mask": "sticky"
+  },
+  {
+    "id": "about",
+    "requested": 1,
+    "progress": 1,
+    "mask": "sticky"
+  },
+  {
+    "id": "architecture-home",
+    "requested": 0,
+    "progress": 0,
+    "mask": "sticky"
+  },
+  {
+    "id": "architecture-home",
+    "requested": 0.25,
+    "progress": 0.2506172839506173,
+    "mask": "sticky"
+  },
+  {
+    "id": "architecture-home",
+    "requested": 0.5,
+    "progress": 0.5,
+    "mask": "sticky"
+  },
+  {
+    "id": "architecture-home",
+    "requested": 0.75,
+    "progress": 0.7506172839506173,
+    "mask": "sticky"
+  },
+  {
+    "id": "architecture-home",
+    "requested": 1,
+    "progress": 1,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-work",
+    "requested": 0,
+    "progress": 0,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-work",
+    "requested": 0.25,
+    "progress": 0.25020576131687244,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-work",
+    "requested": 0.5,
+    "progress": 0.5004115226337449,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-work",
+    "requested": 0.75,
+    "progress": 0.7497942386831276,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-work",
+    "requested": 1,
+    "progress": 1,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-evently",
+    "requested": 0,
+    "progress": 0,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-evently",
+    "requested": 0.25,
+    "progress": 0.25071225071225073,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-evently",
+    "requested": 0.5,
+    "progress": 0.5,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-evently",
+    "requested": 0.75,
+    "progress": 0.7507122507122507,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-evently",
+    "requested": 1,
+    "progress": 1,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-plantx",
+    "requested": 0,
+    "progress": 0,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-plantx",
+    "requested": 0.25,
+    "progress": 0.24963924963924963,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-plantx",
+    "requested": 0.5,
+    "progress": 0.5007215007215007,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-plantx",
+    "requested": 0.75,
+    "progress": 0.7503607503607503,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-plantx",
+    "requested": 1,
+    "progress": 1,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-kvolt",
+    "requested": 0,
+    "progress": 0,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-kvolt",
+    "requested": 0.25,
+    "progress": 0.25044091710758376,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-kvolt",
+    "requested": 0.5,
+    "progress": 0.5008818342151675,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-kvolt",
+    "requested": 0.75,
+    "progress": 0.7495590828924162,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-kvolt",
+    "requested": 1,
+    "progress": 1,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-technical",
+    "requested": 0,
+    "progress": 0,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-technical",
+    "requested": 0.25,
+    "progress": 0.24984984984984984,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-technical",
+    "requested": 0.5,
+    "progress": 0.5003003003003003,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-technical",
+    "requested": 0.75,
+    "progress": 0.7501501501501502,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-technical",
+    "requested": 1,
+    "progress": 1,
+    "mask": "sticky"
+  },
+  {
+    "id": "skills",
+    "requested": 0,
+    "progress": 0,
+    "mask": "sticky"
+  },
+  {
+    "id": "skills",
+    "requested": 0.25,
+    "progress": 0.25120772946859904,
+    "mask": "sticky"
+  },
+  {
+    "id": "skills",
+    "requested": 0.5,
+    "progress": 0.5,
+    "mask": "sticky"
+  },
+  {
+    "id": "skills",
+    "requested": 0.75,
+    "progress": 0.751207729468599,
+    "mask": "sticky"
+  },
+  {
+    "id": "skills",
+    "requested": 1,
+    "progress": 1,
+    "mask": "sticky"
+  },
+  {
+    "id": "experience",
+    "requested": 0,
+    "progress": 0,
+    "mask": "sticky"
+  },
+  {
+    "id": "experience",
+    "requested": 0.25,
+    "progress": 0.24947589098532494,
+    "mask": "sticky"
+  },
+  {
+    "id": "experience",
+    "requested": 0.5,
+    "progress": 0.5010482180293501,
+    "mask": "sticky"
+  },
+  {
+    "id": "experience",
+    "requested": 0.75,
+    "progress": 0.750524109014675,
+    "mask": "sticky"
+  },
+  {
+    "id": "experience",
+    "requested": 1,
+    "progress": 1,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-process",
+    "requested": 0,
+    "progress": 0,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-process",
+    "requested": 0.25,
+    "progress": 0.25089605734767023,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-process",
+    "requested": 0.5,
+    "progress": 0.5017921146953405,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-process",
+    "requested": 0.75,
+    "progress": 0.7491039426523297,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-process",
+    "requested": 1,
+    "progress": 1,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-contact",
+    "requested": 0,
+    "progress": 0,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-contact",
+    "requested": 0.25,
+    "progress": 0.25064599483204136,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-contact",
+    "requested": 0.5,
+    "progress": 0.5012919896640827,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-contact",
+    "requested": 0.75,
+    "progress": 0.7493540051679587,
+    "mask": "sticky"
+  },
+  {
+    "id": "studio-contact",
+    "requested": 1,
+    "progress": 1,
+    "mask": "sticky"
+  }
+]

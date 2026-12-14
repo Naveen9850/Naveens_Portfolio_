@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 
 const base = process.argv[2] || 'http://127.0.0.1:3122';
-const output = 'reports/studio-cinematic';
+const output = process.argv[3] || 'reports/studio-cinematic';
 await mkdir(output,{recursive:true});
 const browser = await chromium.launch({channel:'msedge'});
 const results = [];

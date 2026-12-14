@@ -1,0 +1,35 @@
+{
+  "project": "Field Studio post-hero overhaul",
+  "branchName": "codex/centered-studio",
+  "description": "Translate the Racing Driver study into portfolio-specific scroll choreography and verify the real browser output.",
+  "userStories": [
+    {
+      "id": "CUT-01",
+      "title": "Keep compositions legible through chapter entrances and exits",
+      "description": "As a visitor, I can read the title whenever I follow a direct link or arrive at an animated chapter.",
+      "acceptanceCriteria": [
+        "Capture each chapter at 0, 25, 50, 75 and 100 percent",
+        "Title text remains legible at the entry and exit",
+        "The technical reel fits the viewport and reveals the archive"
+      ],
+      "priority": 1,
+      "passes": true,
+      "notes": "Compared rendered frames, corrected clipped headings and the reel window sizing."
+    },
+    {
+      "id": "CUT-02",
+      "title": "Verify real instrument movement and responsive evidence",
+      "description": "As a visitor, I can inspect the rig and project screenshots with or without motion.",
+      "acceptanceCriteria": [
+        "Opening the module view changes the rendered canvas",
+        "Keyboard focus stays visible in the reel",
+        "Mobile content does not overlap the rig poster",
+        "Reduced motion retains access to each case study",
+        "Typecheck passes"
+      ],
+      "priority": 2,
+      "passes": true,
+      "notes": "Compared mobile captures, separated the model poster from text, and verified the Blender-to-glTF node names."
+    }
+  ]
+}
