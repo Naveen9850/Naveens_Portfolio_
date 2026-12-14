@@ -1,0 +1,56 @@
+:root {
+  --portfolio-bg: #080811;
+  --portfolio-panel: #100f20;
+  --portfolio-raised: #18162a;
+  --portfolio-selected: #272044;
+  --portfolio-rule: #38304d;
+  --portfolio-border: #685b88;
+  --portfolio-text: #f4f2fc;
+  --portfolio-muted: #c4bdd7;
+  --portfolio-cyan: #75dceb;
+  --portfolio-violet: #baa7ff;
+  --portfolio-lilac: #e6c9ff;
+  --portfolio-spectrum: linear-gradient(105deg, var(--portfolio-violet), var(--portfolio-lilac));
+}
+
+body:has(.case-study) {
+  background: var(--portfolio-bg);
+  color: var(--portfolio-text);
+  --accent: var(--portfolio-violet);
+  --rule: var(--portfolio-rule);
+}
+
+body:has(.case-study) .topbar,
+body:has(.case-study) .footer {
+  background: var(--portfolio-panel);
+  border-color: var(--portfolio-rule);
+}
+
+.case-study {
+  --project-accent: var(--portfolio-violet);
+  background: var(--portfolio-bg);
+}
+
+.case-study :is(.gallery-law, .gallery-event, .gallery-plant) .device-stage,
+.case-study :is(.case-metrics, .architecture-content, .architecture-tabs button) {
+  background: var(--portfolio-panel);
+  border-color: var(--portfolio-rule);
+}
+
+.case-study :is(.gallery-law, .gallery-event, .gallery-plant) {
+  --gallery-rule: var(--portfolio-rule);
+}
+.case-study :is(.gallery-law, .gallery-event, .gallery-plant) .device-screen { background: var(--portfolio-bg); }
+.case-study .case-back:hover, .case-study .case-next:hover { color: var(--portfolio-violet); }
+.case-study .case-metrics > div { border-color: var(--portfolio-rule); }
+.case-study .case-metrics :is(dt, .metric-note) { color: var(--portfolio-muted); }
+.case-study .architecture-tabs button[aria-selected='true'] {
+  background: var(--portfolio-selected);
+  border-color: var(--portfolio-violet);
+}
+.case-study .button-light {
+  background: var(--portfolio-spectrum);
+  border-color: transparent;
+  color: var(--portfolio-bg);
+}
+.case-study .button-light:hover { background: var(--portfolio-lilac); }

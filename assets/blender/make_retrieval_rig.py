@@ -69,11 +69,11 @@ def area(name, location, color, power, size):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-titanium=material('Bead blasted titanium',(.47,.54,.51),.77,.29)
-slate=material('Ceramic substrate',(.042,.074,.059),.28,.38)
-obsidian=material('Blackened frame',(.026,.042,.037),.67,.3)
-lime=material('Live citation trace',(.68,.88,.23),.15,.31,.8)
-bronze=material('Copper pads',(.52,.29,.11),.72,.27)
+titanium=material('Bead blasted titanium',(.41,.44,.59),.77,.29)
+slate=material('Ceramic substrate',(.056,.040,.101),.28,.38)
+obsidian=material('Blackened frame',(.023,.017,.036),.67,.3)
+trace=material('Live citation trace',(.20,.70,.84),.15,.31,.8)
+alloy=material('Rose alloy pads',(.46,.25,.43),.72,.27)
 
 machined('Chassis',0,0,.04,5.8,3.25,.24,obsidian,.35)
 machined('Baseplate',0,0,.22,5.58,3.02,.17,titanium,.31)
@@ -91,17 +91,17 @@ for index,(x,y) in enumerate(((-1.89,0),(-.62,0),(.61,.60),(.61,-.60),(1.86,0)))
     lid.parent = bind
     lid.location = (0,0,.14)
     for fin in range(5):
-        grating=machined('Etched fin',x-.26+fin*.13,y,.879,.037,.33,.045,bronze,.01,.007)
+        grating=machined('Etched fin',x-.26+fin*.13,y,.879,.037,.33,.045,alloy,.01,.007)
         grating.parent=bind
         grating.location=(-.26+fin*.13,0,.239)
     for row in (-1,1):
         for pad in range(5):
-            machined('Edge contact',x-.36+pad*.18,y+row*.421,.488,.08,.1,.045,bronze,.012,.006)
+            machined('Edge contact',x-.36+pad*.18,y+row*.421,.488,.08,.1,.045,alloy,.012,.006)
 
 for i in range(3):
     q=(i-1)*.05
-    tube('Input bus',[(-2.62,q,.45),(-.14,q,.45),(.22,.60+q,.45),(1.14,.60+q,.45),(1.66,q,.45),(2.61,q,.45)],lime)
-    tube('Agent return',[(-.21,q,.45),(.24,-.60+q,.45),(1.14,-.60+q,.45),(1.66,q,.45)],lime)
+    tube('Input bus',[(-2.62,q,.45),(-.14,q,.45),(.22,.60+q,.45),(1.14,.60+q,.45),(1.66,q,.45),(2.61,q,.45)],trace)
+    tube('Agent return',[(-.21,q,.45),(.24,-.60+q,.45),(1.14,-.60+q,.45),(1.66,q,.45)],trace)
 for x in (-2.48,2.48):
     for y in (-1.20,1.20):
         bpy.ops.mesh.primitive_cylinder_add(vertices=16,radius=.075,depth=.028,location=(x,y,.48))
@@ -114,15 +114,15 @@ scene.cycles.samples=20
 scene.cycles.use_denoising=True
 scene.world=bpy.data.worlds.new('Dark studio')
 scene.world.use_nodes=True
-scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.056,.076,.061,1)
+scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.048,.039,.086,1)
 scene.world.node_tree.nodes['Background'].inputs[1].default_value=.42
 bpy.ops.object.camera_add(location=(4.8,-6.6,5.5))
 camera=bpy.context.object
 camera.rotation_euler=(Vector((0,0,.45))-camera.location).to_track_quat('-Z','Y').to_euler()
 camera.data.lens=48
 scene.camera=camera
-area('Overhead softbox',(-3,-2,6),(.88,1,.91),1100,5)
-area('Back rim',(2,4,3),(.70,.80,1),1400,4)
+area('Overhead softbox',(-3,-2,6),(.93,.90,1),1100,5)
+area('Back rim',(2,4,3),(.77,.65,1),1400,4)
 scene.render.film_transparent=True
 scene.render.resolution_x=1260
 scene.render.resolution_y=890

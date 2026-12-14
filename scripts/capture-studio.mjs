@@ -4,10 +4,11 @@ import { chromium } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const base=process.argv[2]||'http://127.0.0.1:3123';
-const output='reports/portfolio-resume-details';
+const output=process.env.PORTFOLIO_CAPTURE_DIR || 'reports/portfolio-resume-details';
 const draft=process.argv.includes('--draft');
 const interactionsOnly=process.argv.includes('--interactions');
 const motionOnly=process.argv.includes('--motion');
+const checkPalette=process.argv.includes('--palette');
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({channel:'msedge',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const results=[];
@@ -32,6 +33,11 @@ try {
   desktop.on('console',message=>{if(message.type()==='error')pageErrors.push(message.text());});
   await desktop.goto(`${base}/studio-preview`);
   await desktop.waitForFunction(()=>document.querySelector('.field-studio').dataset.intro==='ready');
+  if(checkPalette){
+    const grounds=await desktop.locator('.studio-stage,.cut,.profile-panel').evaluateAll(elements=>elements.map(el=>getComputedStyle(el).backgroundColor));
+    assert.equal(new Set(grounds).size,1,'The hero, chapters and profile use one background color');
+    assert.equal(grounds[0],'rgb(8, 8, 17)');
+  }
   await desktop.locator('[data-portrait="live"]').waitFor({timeout:18000});
   await capture(desktop,'desktop-hero');
   const chapters=await desktop.locator('[data-cut]').evaluateAll(items=>items.map(item=>item.id));
@@ -92,6 +98,16 @@ try {
     const caseLinks=await desktop.locator('.cut-overhaul a[href^="/work/"]').evaluateAll(links=>links.map(link=>link.href));
     assert.equal(new Set(caseLinks).size,6);
     for (const url of caseLinks) assert.equal((await desktop.request.get(url)).status(),200,url);
+    if(checkPalette){
+      const casePage=await browser.newPage();
+      for(const url of caseLinks){
+        await casePage.goto(url);
+        assert.equal(await casePage.locator('.case-study').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(8, 8, 17)',url);
+        assert.equal(await casePage.locator('.case-study').evaluate(el=>getComputedStyle(el).getPropertyValue('--project-accent').trim()),'#baa7ff',url);
+      }
+      await capture(casePage,'case-palette');
+      await casePage.close();
+    }
   }
   assert.equal(await desktop.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
   assert.deepEqual(pageErrors,[]);

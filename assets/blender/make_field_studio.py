@@ -69,13 +69,13 @@ bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
 scene=bpy.context.scene
 scene.name='Field Studio: legal engineering workstation'
-ink=material('Powder-coated graphite',(.039,.055,.054),.18,.55)
-alloy=material('Bead-blasted aluminium',(.27,.31,.30),.76,.3)
-key=material('Warm grey PBT',(.125,.143,.131),.06,.46)
-accent=material('Acid yellow enamel',(.59,.77,.145),.15,.32,.17)
-warm=material('Frosted desk lamp',(.88,.86,.58),.05,.38,1.8)
-walnut=material('Dark smoked ash',(.075,.059,.042),.10,.47)
-wire=material('Black braided sleeve',(.026,.036,.035),.15,.41)
+ink=material('Powder-coated graphite',(.039,.037,.060),.18,.55)
+alloy=material('Bead-blasted aluminium',(.27,.28,.35),.76,.3)
+key=material('Cool grey PBT',(.125,.12,.164),.06,.46)
+accent=material('Violet enamel',(.36,.21,.68),.15,.32,.17)
+warm=material('Frosted desk lamp',(.77,.75,1),.05,.38,1.8)
+walnut=material('Dark smoked ash',(.062,.052,.068),.10,.47)
+wire=material('Black braided sleeve',(.028,.026,.042),.15,.41)
 
 block('Desktop / smoked ash',0,0,.92,4.65,2.32,.17,walnut,.07)
 block('Desk edge / aluminium trim',0,-1.17,.89,4.45,.035,.072,alloy,.018)
@@ -121,14 +121,14 @@ bpy.ops.file.pack_all()
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.export_scene.gltf(filepath=str(DEST/'field-studio.glb'),export_format='GLB',use_selection=True,export_meshopt_compression_enable=True,export_meshopt_extension='EXT_meshopt_compression')
 
-floor=material('Studio background',(.047,.072,.064),.05,.71)
+floor=material('Studio background',(.035,.030,.061),.05,.71)
 block('Studio floor',0,0,-.11,200,200,.1,floor,0)
-scene.world.color=(.10,.12,.11)
+scene.world.color=(.085,.078,.123)
 for name,position,color,power,size in [
-    ('Ceiling softbox',(-2,-3,5),(1,.94,.79),840,5),
-    ('Green room key',(2,1.8,4.5),(.66,1,.67),800,4),
+    ('Ceiling softbox',(-2,-3,5),(.93,.91,1),840,5),
+    ('Violet room key',(2,1.8,4.5),(.77,.60,1),800,4),
     ('Window rim',(-4,1,2.7),(.62,.79,1),640,4),
-    ('Desk task light',(1.6,.25,2.56),(1,.88,.52),62,.45)]:
+    ('Desk task light',(1.6,.25,2.56),(.82,.78,1),62,.45)]:
     data=bpy.data.lights.new(name,'AREA'); data.energy=power; data.color=color; data.size=size
     light=bpy.data.objects.new(name,data);scene.collection.objects.link(light);light.location=position
     light.rotation_euler=(Vector((0,0,1.15))-light.location).to_track_quat('-Z','Y').to_euler()
@@ -141,6 +141,8 @@ scene.cycles.samples=18
 scene.cycles.use_denoising=True
 scene.render.threads_mode='FIXED';scene.render.threads=6
 scene.render.resolution_x=1400;scene.render.resolution_y=900;scene.render.resolution_percentage=100
-scene.render.filepath=str(DEST/'field-studio.png')
+scene.render.image_settings.file_format='WEBP'
+scene.render.image_settings.quality=86
+scene.render.filepath=str(DEST/'field-studio.webp')
 bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'assets'/'blender'/'field-studio.blend'))
-print('Field Studio exported from Blender MCP with two project screenshot textures.')
+bpy.ops.render.render(write_still=True)

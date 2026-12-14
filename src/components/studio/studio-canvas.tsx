@@ -68,16 +68,16 @@ function Workspace({ pointer, progress, onReady, onLost }: Props) {
     camera.lookAt(target);
   });
   return <>
-    <color attach="background" args={['#172621']} />
-    <fog attach="fog" args={['#172621',10,24]} />
-    <hemisphereLight args={['#f1ffe7','#43554b',1.1]} />
-    <directionalLight color="#f2ffdf" intensity={2.6} position={[1,6,4]} />
+    <color attach="background" args={['#080811']} />
+    <fog attach="fog" args={['#080811',10,24]} />
+    <hemisphereLight args={['#efebff','#41405f',1.1]} />
+    <directionalLight color="#e9dcff" intensity={2.6} position={[1,6,4]} />
     <directionalLight color="#cfedf9" intensity={1.2} position={[3,3,-4]} />
     <Environment resolution={64} frames={1} environmentIntensity={.83}>
-      <Lightformer position={[0,5,2]} rotation={[Math.PI / 2,0,0]} scale={[7,3,1]} intensity={3} color="#edffd4" />
+      <Lightformer position={[0,5,2]} rotation={[Math.PI / 2,0,0]} scale={[7,3,1]} intensity={3} color="#e2ccff" />
       <Lightformer position={[-5,2,0]} rotation={[0,Math.PI / 2,0]} scale={[4,4,1]} intensity={2} color="#a6d6e8" />
     </Environment>
-    <mesh rotation={[-Math.PI / 2,0,0]} position={[0,-.025,0]}><planeGeometry args={[100,100]} /><meshBasicMaterial color="#172621" /></mesh>
+    <mesh rotation={[-Math.PI / 2,0,0]} position={[0,-.025,0]}><planeGeometry args={[100,100]} /><meshBasicMaterial color="#0e0d1c" /></mesh>
     <ContactShadows position={[0,.005,0]} opacity={.72} scale={12} blur={2.75} far={3.6} resolution={256} frames={1} />
     <primitive object={model} />
   </>;

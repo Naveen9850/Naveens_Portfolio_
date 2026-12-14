@@ -83,13 +83,13 @@ function Rig({ inspect, holder, onReady, onError }: RigProps) {
   });
   return <>
     <ambientLight intensity={.76} />
-    <directionalLight intensity={2.6} position={[-4,5,7]} color="#e9ffdf" />
+    <directionalLight intensity={2.6} position={[-4,5,7]} color="#eedfff" />
     <Environment resolution={64} frames={1} environmentIntensity={.83}>
       <Lightformer position={[0,5,0]} rotation={[Math.PI/2,0,0]} intensity={3.9} scale={[8,4,1]} />
-      <Lightformer position={[0,2,-4]} intensity={2.5} scale={[8,.7,1]} color="#b7decf" />
+      <Lightformer position={[0,2,-4]} intensity={2.5} scale={[8,.7,1]} color="#c7b2ff" />
     </Environment>
     <primitive object={model} />
-    <group ref={pulse}><mesh><boxGeometry args={[.26,.065,.07]} /><meshBasicMaterial color="#efffb3" /></mesh></group>
+    <group ref={pulse}><mesh><boxGeometry args={[.26,.065,.07]} /><meshBasicMaterial color="#9cf2ff" /></mesh></group>
   </>;
 }
 

@@ -77,7 +77,7 @@ export function StudioStory() {
         const update = (self: { progress: number }) => {
           progress.current = self.progress;
           element.style.setProperty('--cut-progress', self.progress.toFixed(4));
-          if (!mounted && enable3D && self.progress > .29) { mounted = true; setWorkshop(true); }
+          if (!mounted && enable3D && self.progress > .18) { mounted = true; setWorkshop(true); }
           announceFrame();
         };
         track = ScrollTrigger.create({ trigger: element, start: 'top top', end: desktop ? 'bottom bottom' : 'bottom 24%', onUpdate: update, onRefresh: update });

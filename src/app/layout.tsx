@@ -4,6 +4,7 @@ import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import './globals.css';
+import './portfolio-palette.css';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { profile } from '@/content/profile';

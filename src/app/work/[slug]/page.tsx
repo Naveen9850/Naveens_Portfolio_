@@ -27,7 +27,7 @@ export default async function CaseStudy({ params }: Props) {
   const next = projects[(index + 1) % projects.length];
   const record = { '@context': 'https://schema.org', '@type': 'CreativeWork', name: project.title, description: project.summary, url: `${siteUrl}/work/${slug}`, creator: { '@type': 'Person', name: 'Naveen Mustipalli' }, image: new URL(project.images[0].src, siteUrl).href };
   return (
-    <article className="case-study" style={{ '--project-accent': project.accent } as React.CSSProperties}>
+    <article className="case-study">
       <div className="wrap">
         <header className="case-header">
           <Link className="case-back" href="/#work"><ArrowLeft size={16} aria-hidden="true" /> Selected work</Link>
