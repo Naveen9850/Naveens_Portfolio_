@@ -1,0 +1,37 @@
+import contact from './public-contact.json';
+
+export const profile = {
+  name: 'Naveen Mustipalli',
+  role: 'AI & Full Stack Engineer',
+  email: contact.email,
+  github: 'https://github.com/Naveen9850',
+  linkedin: 'https://www.linkedin.com/in/naveenm/',
+  resume: '/naveen-mustipalli-resume.pdf',
+  summary: 'I build full-stack products, AI agents, and reliable backend services. I enjoy the work between an idea and a dependable implementation: designing an API, understanding what a model can prove, and testing the edge cases people will actually hit.',
+};
+
+export const skills = [
+  { name: 'AI & LLMs', short: 'AI systems', items: ['RAG', 'LangGraph', 'LangChain', 'Ollama', 'Hugging Face', 'Unsloth', 'QLoRA'] },
+  { name: 'Machine Learning & Vision', short: 'Vision', items: ['PyTorch', 'ResNet50', 'Image classification', 'Model evaluation'] },
+  { name: 'Frontend Development', short: 'Frontend', items: ['React', 'Next.js', 'JavaScript', 'Tailwind CSS', 'Chart.js'] },
+  { name: 'Backend Development', short: 'Backend', items: ['Python', 'FastAPI', 'Node.js', 'REST APIs', 'Stripe API'] },
+  { name: 'Databases & Retrieval', short: 'Data', items: ['SQL', 'SQLAlchemy', 'SQLite', 'ChromaDB', 'Semantic search'] },
+  { name: 'Cloud & Deployment', short: 'Deployment', items: ['Vercel', 'AWS', 'Google Colab', 'Docker (basic)', 'Kubernetes (basic)'] },
+  { name: 'Engineering & Testing', short: 'Testing', items: ['TDD', 'Pytest', 'Automated testing', 'Git', 'SOLID', 'API documentation'] },
+  { name: 'AI-Assisted Development', short: 'AI tooling', items: ['OpenAI Codex', 'Claude Code', 'GitHub Copilot', 'Prompt engineering', 'Critical review'] },
+] as const;
+
+export const experience = [
+  { date: 'January 2026', title: 'Unpaid Blockchain Internship Program', place: 'Plasmid Innovation Pvt Ltd', description: 'Implemented and tested Solidity smart-contract features with Remix and MetaMask and maintained technical documentation.' },
+  { date: 'May–June 2025', title: 'AI Intern', place: 'Blackbucks', description: 'Designed, tested and refined AI prompts with a focus on output accuracy and reliability.' },
+  { date: '2022–2026', title: 'B.Tech in Computer Science & Engineering', place: 'KKR & KSR Institute of Technology & Sciences', description: 'Artificial Intelligence & Machine Learning. CGPA 8.71.' },
+  { date: 'Professional development', title: 'Certifications & Leadership', place: 'NPTEL · AIMER Society · Innovation Club', description: 'Programming in Java, chatbot development and cybersecurity fundamentals. Participated in AI-Quest and helped organize coding challenges and quizzes as Resource Head.' },
+] as const;
+
+export const process = [
+  { title: 'Frame the problem', detail: 'Define the user, the behavior they need, and the evidence that will show whether the solution works.' },
+  { title: 'Design the boundaries', detail: 'Decide where state belongs, how data moves, and what each part of the system can guarantee.' },
+  { title: 'Build in small slices', detail: 'Make a narrow path work end to end, keep interfaces readable, and review AI-assisted changes before relying on them.' },
+  { title: 'Test the difficult cases', detail: 'Use tests, debugging and browser checks to exercise failures, retries, accessibility and real user interactions.' },
+  { title: 'Measure and ship', detail: 'Check build output and runtime behavior, then document how the system works and how to operate it.' },
+] as const;
