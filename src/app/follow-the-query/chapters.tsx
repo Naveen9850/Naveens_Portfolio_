@@ -62,12 +62,9 @@ export function Chapters() {
           <p>Computer Science &amp; Engineering, Artificial Intelligence &amp; Machine Learning</p>
         </div>
       </section>
-      <section id="query-skills" className="query-stop query-skills" data-query-stop="skills" aria-labelledby="query-skills-title">
-        <div className="query-station-content">
-          <h2 className="query-station-title" id="query-skills-title">Technical Skills</h2>
-          <Skills />
-        </div>
-      </section>
+      <PortStation id="query-skills" stop="skills" eyebrow="Arsenal & expertise" title="Technical Skills" className="port-tinted">
+        <Skills />
+      </PortStation>
       <PortStation id="query-work" stop="projects" eyebrow="Featured works" title="Projects" className="port-projects">
           <ProjectGallery projects={queryProjects} />
           <details className="query-all-projects port-archive port-glass" data-port-reveal>

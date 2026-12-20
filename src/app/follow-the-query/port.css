@@ -259,3 +259,11 @@ html:has(.query-page) { scroll-padding-top: 3.65rem; }
   .port-contact-form:hover { transform: none; }
 }
 @media (max-width: 900px) { .port-contact-grid { grid-template-columns: minmax(0, 1fr); } }
+.port-skill-card { display: grid; justify-items: start; align-content: start; gap: .85rem; }
+.port-skill-card[data-selected='true'] { border-color: var(--port-glowing-border); }
+.port-skill-card header { display: flex; gap: .75rem; align-items: center; }
+.port-skill-card header button { min-height: 44px; text-align: left; }
+.port-skill-card header button:hover { color: var(--port-lavender); }
+.port-skill-card .port-meta { font-size: .66rem; color: var(--port-lavender); }
+.port-skill-evidence { display: flex; flex-wrap: wrap; gap: .1rem .75rem; }
+.port-skill-evidence a { display: inline-flex; align-items: center; gap: .26rem; min-height: 44px; font-size: .83rem; text-decoration: underline; }

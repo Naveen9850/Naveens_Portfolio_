@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowUp, ArrowUpRight, BrainCircuit, Boxes, Cloud, Code2, Copy, Menu, Network, Users } from 'lucide-react';
+import { PortChips } from './port-frame';
 import { portfolioSkillGroups } from '@/content/profile';
 
 export function CopyEmail({ email }: { email: string }) {
@@ -100,27 +101,38 @@ export function QueryNavigation({ links, resume }: { links: readonly (readonly [
   );
 }
 
+const skillLabels = [
+  { title: 'AI & ML', category: 'Artificial intelligence', level: 'Advanced' },
+  { title: 'Languages', category: 'Programming', level: 'Proficient' },
+  { title: 'Frameworks', category: 'Tools & libraries', level: 'Advanced' },
+  { title: 'Cloud & DevOps', category: 'Cloud engineering', level: 'Proficient' },
+  { title: 'Blockchain', category: 'Web3 development', level: 'Proficient' },
+  { title: 'Soft Skills', category: 'Leadership & teamwork', level: 'Strong' },
+] as const;
+
 export function Skills() {
   const [selected, setSelected] = useState(0);
-  const group = portfolioSkillGroups[selected];
-  return <>
-    <ul className="query-skill-controls" aria-label="Skill groups">
-      {portfolioSkillGroups.map((entry, index) => {
-        const Icon = skillIcons[index];
-        return <li key={entry.id}><button type="button" aria-pressed={selected === index} onClick={() => {
-          setSelected(index);
-          window.dispatchEvent(new CustomEvent(skillEvent, { detail: index }));
-        }}><Icon size={16} aria-hidden="true" /> {entry.stationLabel}</button></li>;
-      })}
-    </ul>
-    <div className="query-skill-evidence" aria-live="polite">
-      <ul className="query-chips" aria-label={group.name}>{group.items.map(skill => <li key={skill}>{skill}</li>)}</ul>
-      <div className="query-panel-links">{evidence[selected].map(([title, href]) =>
-        <a key={href} href={href}>{title} <ArrowUpRight size={13} aria-hidden="true" /></a>)}</div>
-    </div>
-    <details className="query-skill-list">
-      <summary>Read all skills</summary>
-      <dl>{portfolioSkillGroups.map(entry => <div key={entry.id}><dt>{entry.name}</dt><dd>{entry.items.join(', ')}</dd></div>)}</dl>
-    </details>
-  </>;
+  return <div className="port-grid port-skills-grid" aria-label="Skill groups">
+    {portfolioSkillGroups.map((group, index) => {
+      const Icon = skillIcons[index];
+      const label = skillLabels[index];
+      return <article className="port-glass port-skill-card" key={group.id} data-port-reveal data-port-tilt
+        data-selected={selected === index ? 'true' : undefined}>
+        <header>
+          <span className="port-icon"><Icon size={23} aria-hidden="true" /></span>
+          <div>
+            <h3><button type="button" aria-pressed={selected === index} onClick={() => {
+              setSelected(index);
+              window.dispatchEvent(new CustomEvent(skillEvent, { detail: index }));
+            }}>{label.title}</button></h3>
+            <p className="port-meta">{label.category}</p>
+          </div>
+        </header>
+        <PortChips items={group.items} />
+        <span className={`port-badge ${label.level !== 'Proficient' ? 'port-bright' : ''}`}>{label.level}</span>
+        <div className="port-skill-evidence">{evidence[index].map(([title, href]) =>
+          <a key={href} href={href}>{title} <ArrowUpRight size={13} aria-hidden="true" /></a>)}</div>
+      </article>;
+    })}
+  </div>;
 }
