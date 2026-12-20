@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Github, Linkedin, Mail, Phone } from 'lucide-react';
 import { archive, earlierPortfolioProjects, projects } from '@/content/projects';
 import { earlierEducation, portfolioTimeline, profile } from '@/content/profile';
 import { CopyEmail, Skills } from './interactions';
@@ -7,6 +8,7 @@ import { CertificateWall } from './certificate-wall';
 import { PortMotion } from './port-motion';
 import { PortFooter } from './port-footer';
 import { PortChips, PortStation } from './port-frame';
+import { PortContactForm } from './port-contact';
 
 export const chapterLinks = [
   ['query-top', 'Hero'], ['query-about', 'Who Am I'], ['query-academic', 'Academic Journey'],
@@ -20,6 +22,12 @@ const [puc, ssc] = earlierEducation;
 const study = [
   { ...ssc, label: 'SSC' }, { ...puc, label: 'PUC' },
   { title: 'B.Tech in Computer Science & Engineering', label: 'B.Tech', institution: 'KKR & KSR Institute of Technology & Sciences', date: '2022–2026', result: '8.71 CGPA' },
+];
+const contactLinks = [
+  { title: 'Email', href: `mailto:${profile.email}`, value: profile.email, Icon: Mail },
+  { title: 'Phone', ...profile.publicPhone, Icon: Phone },
+  { title: 'LinkedIn', href: profile.linkedin, value: 'linkedin.com/in/naveenm', Icon: Linkedin },
+  { title: 'GitHub', href: profile.github, value: 'github.com/Naveen9850', Icon: Github },
 ];
 
 export function Chapters() {
@@ -92,15 +100,21 @@ export function Chapters() {
         <CertificateWall />
         <p className="port-certificate-note" data-port-reveal>Certified participant in AI-Quest, a national technical symposium.</p>
       </PortStation>
-      <section id="query-contact" className="query-stop query-contact-station" data-query-stop="contact" aria-labelledby="query-contact-title">
-        <div className="query-station-content">
-          <h2 id="query-contact-title" className="query-station-title">Let’s connect</h2>
-          <div className="query-email-line"><a href={`mailto:${profile.email}`}>{profile.email}</a><CopyEmail email={profile.email} /></div>
-          <div className="query-contact-links">
-            <a href={profile.github}>GitHub</a><a href={profile.linkedin}>LinkedIn</a><a href={profile.resume} download>Résumé</a>
+      <PortStation id="query-contact" stop="contact" eyebrow="Get in touch" title="Let’s connect" className="port-tinted">
+        <div className="port-contact-grid">
+          <div className="port-contact-details">
+            <p data-port-reveal>I’m open to full-time AI and full-stack roles, freelance AI work, and project collaborations.</p>
+            <div className="port-contact-links">
+              {contactLinks.map(({ title, href, value, Icon }) => <a className="port-glass" data-port-reveal href={href} key={title}>
+                <span className="port-icon"><Icon size={20} aria-hidden="true" /></span>
+                <span><span className="port-meta">{title}</span><strong>{value}</strong></span>
+              </a>)}
+            </div>
+            <div className="port-contact-actions"><CopyEmail email={profile.email} /><a href={profile.resume} download>Download résumé</a></div>
           </div>
+          <PortContactForm email={profile.email} />
         </div>
-      </section>
+      </PortStation>
       <PortFooter />
     </div>
   );

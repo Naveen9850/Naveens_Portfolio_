@@ -232,3 +232,30 @@ html:has(.query-page) { scroll-padding-top: 3.65rem; }
 .port-plaque::after { inset: 0 .7rem auto; }
 .port-plaque .port-icon { width: 3.45rem; height: 3.45rem; }
 .port-certificate-note { margin: 1.1rem auto 0; text-align: center; color: var(--port-muted); }
+.port-contact-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(1.6rem, 6vw, 4.9rem); align-items: start; }
+.port-contact-details > p { color: var(--port-muted); max-width: 42ch; margin-bottom: 1rem; font-size: 1.08rem; }
+.port-contact-links { display: grid; gap: .65rem; }
+.port-contact-links a { display: flex; align-items: center; gap: .85rem; padding: .74rem .9rem; }
+.port-contact-links a strong { display: block; overflow-wrap: anywhere; font-weight: 580; }
+.port-contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; margin-top: .9rem; }
+.port-contact-actions .query-copy-message:empty { display: none; }
+.port-contact-actions a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: .22em; color: var(--port-lavender); }
+.port-contact-form { display: grid; gap: .8rem; }
+.port-field { display: grid; gap: .3rem; }
+.port-field label { color: var(--port-muted); }
+.port-field :is(input, textarea) {
+  min-width: 0; width: 100%; font: inherit; min-height: 44px; padding: .58rem .65rem; color: var(--port-ivory);
+  background: #20162dbb; border: 1px solid #c5a3e94a; border-radius: .5rem;
+}
+.port-field textarea { resize: vertical; }
+.port-field :is(input, textarea):focus-visible { box-shadow: 0 0 1.35rem #e1affb38; }
+.port-button { min-height: 44px; display: inline-flex; gap: .5rem; align-items: center; justify-content: center;
+  padding: .55rem .75rem; background: var(--port-gradient); color: #291a3a; border-radius: .5rem; font-weight: 760; }
+.port-button:hover { box-shadow: var(--port-shadow); }
+.port-contact-form .port-mail-status { color: var(--port-muted); font-size: .86rem; }
+.port-open-draft { display: inline-flex; align-items: center; min-height: 44px; gap: .35rem; text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .port-contact-links a:hover { transform: translateX(4px); }
+  .port-contact-form:hover { transform: none; }
+}
+@media (max-width: 900px) { .port-contact-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -4,6 +4,7 @@ export const profile = {
   name: 'Naveen Mustipalli',
   role: 'AI & Full Stack Engineer',
   email: contact.email,
+  publicPhone: { value: '+91 63052 47401', href: 'tel:+916305247401' },
   github: 'https://github.com/Naveen9850',
   linkedin: 'https://www.linkedin.com/in/naveenm/',
   resume: '/naveen-mustipalli-resume.pdf',
