@@ -104,7 +104,9 @@ html:has(.query-page) { scroll-padding-top: 3.6rem; }
 }
 .query-name-family {
   text-align: right;
-  font-size: .87em;
+  position: relative;
+  z-index: 2;
+  font-size: .78em;
   transform: translate3d(calc(31vw * var(--name-flight) - var(--query-x) * 9px), calc(-4px * var(--query-y)), 0);
 }
 
