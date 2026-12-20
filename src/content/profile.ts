@@ -29,12 +29,12 @@ export const experience = [
 ] as const;
 
 export const portfolioSkillGroups = [
-  { id: 'ai', name: 'AI & machine learning', items: ['RAG', 'Generative AI', 'Deep learning', 'Computer vision', 'PyTorch', 'TensorFlow', 'CNNs', 'MobileNetV2', 'ResNet50', 'QLoRA', 'Model evaluation'] },
-  { id: 'languages', name: 'Languages', items: ['Python', 'JavaScript', 'Java', 'SQL', 'Solidity', 'HTML', 'CSS'] },
-  { id: 'frameworks', name: 'Frameworks & libraries', items: ['React', 'Next.js', 'FastAPI', 'Tailwind CSS', 'Bootstrap', 'LangGraph', 'LangChain', 'Ollama', 'ChromaDB', 'SQLAlchemy'] },
-  { id: 'cloud', name: 'Cloud, DevOps & testing', items: ['AWS', 'Vercel', 'Google Colab', 'Roboflow', 'Git', 'TDD', 'Pytest', 'Docker (basic)', 'Kubernetes (basic)'] },
-  { id: 'blockchain', name: 'Blockchain', items: ['Smart contracts', 'Solidity', 'Ethereum', 'DApps', 'Remix', 'MetaMask'] },
-  { id: 'team', name: 'Leadership & teamwork', items: ['Leadership', 'Technical coordination', 'Problem-solving', 'Adaptability'] },
+  { id: 'ai', name: 'AI & machine learning', stationLabel: 'AI/ML', items: ['RAG', 'Generative AI', 'Deep learning', 'Computer vision', 'PyTorch', 'TensorFlow', 'CNNs', 'MobileNetV2', 'ResNet50', 'QLoRA', 'Model evaluation'] },
+  { id: 'languages', name: 'Languages', stationLabel: 'Languages', items: ['Python', 'JavaScript', 'Java', 'SQL', 'Solidity', 'HTML', 'CSS'] },
+  { id: 'frameworks', name: 'Frameworks & libraries', stationLabel: 'Frameworks', items: ['React', 'Next.js', 'FastAPI', 'Tailwind CSS', 'Bootstrap', 'LangGraph', 'LangChain', 'Ollama', 'ChromaDB', 'SQLAlchemy'] },
+  { id: 'cloud', name: 'Cloud, DevOps & testing', stationLabel: 'Cloud', items: ['AWS', 'Vercel', 'Google Colab', 'Roboflow', 'Git', 'TDD', 'Pytest', 'Docker (basic)', 'Kubernetes (basic)'] },
+  { id: 'blockchain', name: 'Blockchain', stationLabel: 'Blockchain', items: ['Smart contracts', 'Solidity', 'Ethereum', 'DApps', 'Remix', 'MetaMask'] },
+  { id: 'team', name: 'Leadership & teamwork', stationLabel: 'Soft Skills', items: ['Leadership', 'Technical coordination', 'Problem-solving', 'Adaptability'] },
 ] as const;
 
 export const earlierEducation = [

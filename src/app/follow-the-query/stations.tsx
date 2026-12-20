@@ -1,9 +1,10 @@
 'use client';
 
 import { useTexture } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
-import { Suspense, useEffect, useRef, useState, type RefObject } from 'react';
-import { SRGBColorSpace, type Group } from 'three';
+import { useFrame, useThree } from '@react-three/fiber';
+import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { CanvasTexture, MathUtils, SRGBColorSpace, type Group } from 'three';
+import { portfolioSkillGroups } from '@/content/profile';
 import { skillEvent } from './interactions';
 import { queryFrameEvent, type OpeningFrame } from './opening';
 
@@ -32,36 +33,78 @@ function Milestone({ index, height }: { index: number; height: number }) {
 function SkillSystem() {
   const [selected, setSelected] = useState(0);
   const system = useRef<Group>(null);
-  useFrame(({ size }) => {
-    system.current?.scale.setScalar(size.width / size.height < .64 ? .61 : 1);
+  const labels = useRef<(Group | null)[]>([]);
+  const invalidate = useThree(state => state.invalidate);
+  const textures = useMemo(() => portfolioSkillGroups.map(({ stationLabel }) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 64;
+    const context = canvas.getContext('2d');
+    if (context) {
+      context.fillStyle = '#21182e';
+      context.fillRect(0, 0, 256, 64);
+      context.strokeStyle = '#9d82c0';
+      context.lineWidth = 4;
+      context.strokeRect(2, 2, 252, 60);
+      context.font = 'bold 30px sans-serif';
+      context.fillStyle = '#f1e6d9';
+      context.textBaseline = 'middle';
+      context.textAlign = 'center';
+      context.fillText(stationLabel, 128, 34, 233);
+    }
+    const texture = new CanvasTexture(canvas);
+    texture.colorSpace = SRGBColorSpace;
+    return texture;
+  }), []);
+  useFrame((_, delta) => {
+    if (!system.current) return;
+    const wanted = -selected * Math.PI / 3;
+    const current = system.current.rotation.z;
+    const offset = Math.atan2(Math.sin(wanted - current), Math.cos(wanted - current));
+    const angle = Math.abs(offset) < .002 ? wanted : MathUtils.damp(current, current + offset, 9, Math.min(delta, .08));
+    system.current.rotation.z = angle;
+    labels.current.forEach((label, index) => {
+      if (label) label.rotation.z = -angle - index * Math.PI / 3 - Math.PI / 6;
+    });
+    if (Math.abs(offset) >= .002) invalidate();
   });
   useEffect(() => {
-    const select = (event: Event) => setSelected((event as CustomEvent<number>).detail);
+    const select = (event: Event) => {
+      setSelected((event as CustomEvent<number>).detail);
+      invalidate();
+    };
     window.addEventListener(skillEvent, select);
     return () => window.removeEventListener(skillEvent, select);
-  }, []);
+  }, [invalidate]);
+  useEffect(() => () => textures.forEach(texture => texture.dispose()), [textures]);
   return (
-    <group ref={system} position={[0, 1.35, stationDepth(3)]}>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[.4, .49, .39, 6]} />
-        <meshStandardMaterial color={bone} metalness={.18} roughness={.40} />
+    <group position={[-1.15, 1.59, stationDepth(2)]}>
+      <mesh position={[0, 0, -.32]}>
+        <circleGeometry args={[1.74, 64]} /><meshStandardMaterial color={ink} roughness={.45} metalness={.22} />
       </mesh>
-      {Array.from({ length: 6 }, (_, index) => {
-        const angle = index * Math.PI / 3 + Math.PI / 6;
-        const active = selected === index;
-        return (
-          <group key={index} rotation={[0, 0, angle]}>
-            <mesh position={[.85, 0, 0]}>
-              <boxGeometry args={[1.17, .043, .043]} />
-              <meshStandardMaterial color={active ? tracer : pewter} emissive={active ? tracer : ink} emissiveIntensity={active ? .8 : .1} />
+      <mesh position={[0, 0, -.3]}>
+        <ringGeometry args={[1.67, 1.7, 64]} /><meshBasicMaterial color={violet} />
+      </mesh>
+      <group ref={system}>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[.39, .48, .39, 24]} />
+          <meshStandardMaterial color={bone} metalness={.28} roughness={.35} />
+        </mesh>
+        {textures.map((texture, index) => {
+          const angle = index * Math.PI / 3 + Math.PI / 6;
+          const active = selected === index;
+          return <group key={portfolioSkillGroups[index].id} rotation={[0, 0, angle]}>
+            <mesh position={[.8, 0, 0]}>
+              <boxGeometry args={[1.1, .052, .052]} />
+              <meshStandardMaterial color={active ? tracer : pewter} emissive={active ? tracer : ink} emissiveIntensity={active ? 1.14 : .12} />
             </mesh>
-            <mesh position={[1.48, 0, .035]} scale={active ? 1.15 : 1}>
-              <boxGeometry args={[.45, .24, .30]} />
-              <meshStandardMaterial color={active ? bone : violet} emissive={active ? tracer : ink} emissiveIntensity={active ? .55 : .06} roughness={.4} />
-            </mesh>
-          </group>
-        );
-      })}
+            <group ref={label => { labels.current[index] = label; }} position={[1.46, 0, .09]} rotation={[0, 0, -angle]}>
+              <mesh><planeGeometry args={[.86, .215]} /><meshBasicMaterial map={texture} toneMapped={false} /></mesh>
+              {active && <mesh position={[0, -.139, .005]}><planeGeometry args={[.8, .024]} /><meshBasicMaterial color={tracer} /></mesh>}
+            </group>
+          </group>;
+        })}
+      </group>
     </group>
   );
 }
@@ -163,4 +206,5 @@ export function Stations({ frame }: { frame: RefObject<OpeningFrame> }) {
     </>
   );
 }
+
 

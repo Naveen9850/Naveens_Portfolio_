@@ -126,3 +126,14 @@
 .query-copy-message { flex-basis: 100%; min-height: 1.3rem; font-size: .84rem; color: var(--station-muted); }
 .query-contact-station .query-contact-links { justify-content: center; flex-wrap: wrap; gap: .15rem 1.3rem; }
 .query-contact-station .query-contact-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .26em; }
+
+
+.query-skills { align-items: center; justify-content: flex-end; }
+.query-skills .query-station-content { max-width: 32rem; }
+.query-skills .query-skill-controls { gap: .4rem .7rem; margin: 1.2rem 0 .9rem; }
+.query-skills .query-skill-controls button { display: flex; gap: .38rem; align-items: center; color: var(--station-muted); }
+.query-skills .query-skill-controls button[aria-pressed='true'] { color: #fff4ff; box-shadow: 0 1px 0 var(--query-trace); }
+.query-skills .query-skill-evidence { min-height: 9rem; }
+.query-skills .query-panel-links { margin: .4rem 0 0; }
+.query-skill-list summary { min-height: 44px; align-content: center; cursor: pointer; width: fit-content; color: var(--query-trace); }
+.query-skill-list dl { margin-block: .45rem 0; color: var(--station-muted); }

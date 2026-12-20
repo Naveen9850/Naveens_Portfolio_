@@ -41,8 +41,8 @@ export function Chapters() {
         ))}
       </section>
       <section id="query-skills" className="query-stop query-skills" data-query-stop="skills" aria-labelledby="query-skills-title">
-        <div className="query-caption">
-          <h2 id="query-skills-title">Technical Skills</h2>
+        <div className="query-station-content">
+          <h2 className="query-station-title" id="query-skills-title">Technical Skills</h2>
           <Skills />
         </div>
       </section>
