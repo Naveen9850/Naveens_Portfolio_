@@ -3,7 +3,7 @@ import { profile } from '@/content/profile';
 
 export function PortFooter() {
   return <footer className="port-footer">
-    <a href="#query-top" className="port-footer-logo" aria-label="Naveen Mustipalli, back to top">NM<span>.</span></a>
+    <a href="#query-top" className="port-footer-logo" aria-label="NM. Back to top">NM<span>.</span></a>
     <p>{profile.role}</p>
     <div className="port-footer-links">
       <a href={profile.github} aria-label="GitHub"><Github size={19} aria-hidden="true" /></a>

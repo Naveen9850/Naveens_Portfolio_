@@ -30,7 +30,7 @@ export default async function CaseStudy({ params }: Props) {
     <article className="case-study">
       <div className="wrap">
         <header className="case-header">
-          <Link className="case-back" href="/#work"><ArrowLeft size={16} aria-hidden="true" /> Selected work</Link>
+          <Link className="case-back" href={slug === 'nemo-ai' ? '/follow-the-query#query-work' : '/#work'}><ArrowLeft size={16} aria-hidden="true" /> Selected work</Link>
           <p className="section-label"><span className="signal-dot" /> {project.status ?? project.category}</p>
           <h1>{project.title}</h1>
           <p className="case-deck">{project.summary}</p>

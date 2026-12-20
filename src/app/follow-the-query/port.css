@@ -34,7 +34,7 @@ html:has(.query-page) { scroll-padding-top: 3.65rem; }
 .port-section-head { text-align: center; margin: 0 0 clamp(2rem, 5vw, 4.25rem); }
 .port-section-head h2 {
   font: 900 clamp(3rem, 7.4vw, 7rem)/.93 var(--port-outfit);
-  letter-spacing: max(-.07em, -4px); text-wrap: balance;
+  letter-spacing: -2px; text-wrap: balance;
 }
 .port-section-head h2 span, .port-gradient-text {
   color: var(--port-lavender); background: var(--port-gradient); background-clip: text; -webkit-text-fill-color: transparent;
@@ -129,16 +129,15 @@ html:has(.query-page) { scroll-padding-top: 3.65rem; }
 .query-nav nav a:hover::after, .query-nav nav a[aria-current='location']::after { transform: scaleX(1); }
 .query-nav .query-mobile-menu { display: none; }
 .query-nav .query-nav-resume { font-size: .75rem; }
-.query-nav .query-scroll-top {
-  position: fixed; right: max(var(--query-inset), 1rem); bottom: max(2rem, env(safe-area-inset-bottom));
+.query-page > .query-scroll-top {
+  position: fixed; z-index: 13; right: max(var(--query-inset), 1rem); bottom: max(2rem, env(safe-area-inset-bottom));
   display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: #28193b;
   background: var(--port-gradient); box-shadow: var(--port-shadow);
   opacity: 0; visibility: hidden; transform: translateY(.7rem);
   transition: opacity .3s, transform .3s, visibility .3s, box-shadow .3s;
 }
-.query-nav[data-port-past='true'] .query-scroll-top { visibility: visible; opacity: 1; transform: none; }
-.query-nav[data-port-past='true'] .query-scroll-top:hover { transform: translateY(-4px); box-shadow: 0 0 2rem #c79bff91; }
-.query-page:has(.query-scroll-top) .query-travel { bottom: max(5.4svh, 1.5rem); }
+.query-nav[data-port-past='true'] + .query-scroll-top { visibility: visible; opacity: 1; transform: none; }
+.query-nav[data-port-past='true'] + .query-scroll-top:hover { transform: translateY(-4px); box-shadow: 0 0 2rem #c79bff91; }
 .query-page:has(.query-nav[data-port-past='true']) .query-travel { bottom: 1rem; }
 .port-footer {
   position: relative; pointer-events: auto; display: grid; justify-items: center; gap: .75rem;
@@ -162,7 +161,7 @@ html:has(.query-page) { scroll-padding-top: 3.65rem; }
 }
 @media (max-width: 480px) {
   .query-nav-current { max-width: 10ch; line-height: 1.2; }
-  .query-nav .query-scroll-top { bottom: .85rem; width: 44px; height: 44px; }
+  .query-page > .query-scroll-top { bottom: .85rem; width: 44px; height: 44px; }
 }
 /* The feature uses the same enlarged glass surface as the original project index. */
 .port-project-card { --port-lift: 8px; display: flex; flex-direction: column; gap: 1rem; }
@@ -200,7 +199,7 @@ html:has(.query-page) { scroll-padding-top: 3.65rem; }
 .port-project-mobile-shot img { max-height: 15rem; width: auto; max-width: 100%; border-radius: .45rem; }
 .port-project-mobile-shot small { margin-top: .38rem; color: var(--port-muted); font: .66rem var(--port-mono); }
 .port-case-dialog { font-family: var(--port-outfit); }
-.port-case-dialog .port-chips { padding: 0; }
+.port-case-dialog ul.port-chips { padding: 0; }
 .port-archive { margin-top: 1.25rem; }
 .port-archive ul { gap: .8rem; }
 .port-archive p { margin-top: .2rem; }
@@ -271,7 +270,7 @@ html:has(.query-page) { scroll-padding-top: 3.65rem; }
 .port-avatar-card { display: grid; justify-items: center; gap: 1.55rem; align-content: center; padding-block: 2.2rem; }
 .port-avatar { position: relative; width: min(88%, 16rem); aspect-ratio: 1; padding: .2rem; border-radius: 50%; background: var(--port-gradient); box-shadow: var(--port-shadow); }
 .port-avatar::before { position: absolute; inset: -.65rem; border-radius: 50%; border: 1px dashed #cda8fa9a; content: ''; pointer-events: none; }
-.port-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; object-position: 50% 19%; }
+.port-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; object-position: 50% 24%; }
 .port-avatar-card figcaption { display: inline-flex; align-items: center; gap: .36rem; }
 .port-intro { display: grid; gap: .8rem; }
 .port-intro h3 { font-size: clamp(1.75rem, 4.1vw, 3.8rem); letter-spacing: -.05em; }

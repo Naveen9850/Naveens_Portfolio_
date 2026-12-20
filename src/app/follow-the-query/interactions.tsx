@@ -71,6 +71,7 @@ export function QueryNavigation({ links, resume }: { links: readonly (readonly [
   }, [links]);
 
   return (
+    <>
     <header className="query-nav" ref={header}>
       <a className="query-monogram" href="#query-top" aria-label="NM. Back to top">NM<span>.</span></a>
       <span className="query-nav-current">{current}</span>
@@ -96,8 +97,9 @@ export function QueryNavigation({ links, resume }: { links: readonly (readonly [
         <a className="query-nav-resume" href={resume} download>Résumé <ArrowDownToLine size={15} aria-hidden="true" /></a>
       </div>
       <span className="query-page-progress" aria-hidden="true" />
-      <a className="query-scroll-top" href="#query-top" aria-label="Scroll to top"><ArrowUp size={20} aria-hidden="true" /></a>
     </header>
+    <a className="query-scroll-top" href="#query-top" aria-label="Scroll to top"><ArrowUp size={20} aria-hidden="true" /></a>
+    </>
   );
 }
 
