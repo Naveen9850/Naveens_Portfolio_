@@ -73,13 +73,17 @@ export function Opening({ children, chapters }: { children: ReactNode; chapters:
           viewport.style.setProperty('--query-y', pointerY.toFixed(4));
           viewport.dataset.progress = progress.toFixed(3);
           viewport.dataset.journey = journey.toFixed(2);
+          viewport.dataset.travelling = String(progress >= .12);
           window.dispatchEvent(new Event(queryFrameEvent));
         });
       };
       const showWorld = () => {
         window.clearTimeout(loadRequest);
         window.cancelIdleCallback?.(idleRequest);
-        if (worldRequested || new URLSearchParams(window.location.search).get('view') === 'still') return;
+        const connection = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+        if (worldRequested || matchMedia('(max-width: 640px)').matches || connection.connection?.saveData
+          || (connection.deviceMemory && connection.deviceMemory <= 2)
+          || new URLSearchParams(window.location.search).get('view') === 'still') return;
         worldRequested = true;
         setMode('loading');
       };
@@ -175,6 +179,7 @@ export function Opening({ children, chapters }: { children: ReactNode; chapters:
         delete viewport.dataset.progress;
         delete viewport.dataset.journey;
         delete viewport.dataset.heroControls;
+        delete viewport.dataset.travelling;
         delete range.dataset.camera;
       };
     });
@@ -213,6 +218,7 @@ export function Opening({ children, chapters }: { children: ReactNode; chapters:
           <Image src="/media/studio/hero.webp" alt="" width={1000} height={1094} preload unoptimized />
         </div>
         {children}
+        {mode === 'loading' && <span className="query-loading" role="status">Loading the 3D scene</span>}
         <div className="query-travel" aria-hidden="true"><i /></div>
       </div>
       {chapters}

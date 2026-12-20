@@ -3,8 +3,9 @@ import { ArrowDown } from 'lucide-react';
 import { profile } from '@/content/profile';
 import { Opening } from './opening';
 import { chapterLinks, Chapters } from './chapters';
-import { MobileNavigation } from './interactions';
+import { QueryNavigation } from './interactions';
 import './query.css';
+import './redesign.css';
 
 export const metadata: Metadata = {
   title: 'Follow the Query',
@@ -14,14 +15,7 @@ export const metadata: Metadata = {
 export default function FollowTheQuery() {
   return (
     <div className="query-page" id="query-top">
-      <header className="query-nav">
-        <a className="query-monogram" href="#query-top" aria-label="NM. Back to top">NM<span>.</span></a>
-        <nav className="query-desktop-nav" aria-label="Portfolio sections">
-          {chapterLinks.map(([id, label]) => <a href={`#${id}`} key={id}>{label}</a>)}
-          <a href={profile.resume} download>Résumé</a>
-        </nav>
-        <MobileNavigation links={chapterLinks} resume={profile.resume} />
-      </header>
+      <QueryNavigation links={chapterLinks} resume={profile.resume} />
       <Opening chapters={<Chapters />}>
         <div className="query-hero-copy">
           <p className="query-role">{profile.role}</p>

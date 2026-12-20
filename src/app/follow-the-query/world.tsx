@@ -121,6 +121,8 @@ function Cinematography({ frame, onReady, onFailure }: WorldProps) {
     };
   }, [gl, invalidate, onFailure]);
 
+  useEffect(() => () => channel.dispose(), [channel]);
+
   useFrame(({ camera, size }) => {
     const { progress, journey, pointerX, pointerY } = frame.current;
     const { position, target } = cameraVectors.current;
@@ -165,9 +167,10 @@ function Cinematography({ frame, onReady, onFailure }: WorldProps) {
   return (
     <>
       <color attach="background" args={[room]} />
-      <fog attach="fog" args={[room, 15, 32]} />
-      <hemisphereLight args={['#DECCFF', '#4F374C', 1.6]} />
-      <directionalLight color="#FFDFBF" intensity={2.05} position={[-3.5, 5, 4.5]} />
+      <fog attach="fog" args={[room, 11, 29]} />
+      <hemisphereLight args={['#DECCFF', '#4F374C', 1.35]} />
+      <directionalLight color="#FFF0E4" intensity={1.8} position={[-3.5, 5, 4.5]} />
+      <directionalLight color="#B7A0FF" intensity={1.28} position={[4, 3, -6]} />
       <pointLight color="#A387D9" intensity={30} distance={12} decay={2} position={[3.25, 2.9, -5.0]} />
       <pointLight color="#FFDBB1" intensity={31} distance={8} decay={2} position={[.7, 2.6, -7.4]} />
       <pointLight ref={followLight} color="#F7DBC3" intensity={31} distance={8} decay={2} />
@@ -175,7 +178,7 @@ function Cinematography({ frame, onReady, onFailure }: WorldProps) {
       <Fins />
       <Stations frame={frame} />
       <mesh geometry={channel}>
-        <meshBasicMaterial color="#B79DF5" />
+        <meshBasicMaterial color="#C1A0FF" toneMapped={false} />
       </mesh>
       <group ref={beam}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
@@ -190,8 +193,8 @@ function Cinematography({ frame, onReady, onFailure }: WorldProps) {
 
 export default function World(props: WorldProps) {
   return (
-    <Canvas dpr={[1, 1.45]} frameloop="demand" camera={{ fov: 36, near: .05, far: 45 }}
-      gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}>
+    <Canvas dpr={[1, 1.35]} frameloop="demand" camera={{ fov: 36, near: .05, far: 45 }}
+      gl={{ antialias: true, alpha: false }}>
       <Suspense fallback={null}><Cinematography {...props} /></Suspense>
     </Canvas>
   );

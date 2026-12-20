@@ -1,7 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDownToLine, ArrowUpRight } from 'lucide-react';
 
 const groups = [
   { label: 'AI/ML', skills: 'RAG, LangGraph, LangChain, PyTorch, QLoRA', proof: 'Legal RAG and PlantX', link: '#query-work' },
@@ -14,18 +14,64 @@ const groups = [
 
 export const skillEvent = 'query:skill';
 
-export function MobileNavigation({ links, resume }: { links: readonly (readonly [string, string])[]; resume: string }) {
+export function QueryNavigation({ links, resume }: { links: readonly (readonly [string, string])[]; resume: string }) {
   const menu = useRef<HTMLDetailsElement>(null);
+  const header = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(links[0][0]);
+  const current = links.find(([id]) => id === active)?.[1];
+  useEffect(() => {
+    const sections = links.map(([id]) => document.getElementById(id));
+    const page = sections[0];
+    let pending = 0;
+    const update = () => {
+      pending = 0;
+      const marker = (header.current?.offsetHeight ?? 60) + 36;
+      const section = sections.findLast(node => node && node.getBoundingClientRect().top <= marker);
+      setActive(section?.id ?? links[0][0]);
+      if (page) {
+        const distance = page.offsetHeight - window.innerHeight;
+        header.current?.style.setProperty('--query-page-progress', String(distance > 0 ? Math.min(1, scrollY / distance) : 0));
+      }
+    };
+    const requestUpdate = () => { if (!pending) pending = requestAnimationFrame(update); };
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+    const observer = new ResizeObserver(requestUpdate);
+    if (page) observer.observe(page);
+    update();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(pending);
+      window.removeEventListener('scroll', requestUpdate);
+      window.removeEventListener('resize', requestUpdate);
+    };
+  }, [links]);
+
   return (
-    <details className="query-mobile-menu" ref={menu}>
-      <summary>Sections</summary>
-      <nav aria-label="Portfolio sections">
-        {links.map(([id, title]) => (
-          <a href={`#${id}`} key={id} onClick={() => { if (menu.current) menu.current.open = false; }}>{title}</a>
-        ))}
-        <a href={resume} download>Résumé</a>
-      </nav>
-    </details>
+    <header className="query-nav" ref={header}>
+      <a className="query-monogram" href="#query-top" aria-label="NM. Back to top">NM<span>.</span></a>
+      <span className="query-nav-current">{current}</span>
+      <div className="query-nav-actions">
+        <a className="query-nav-work" href="#query-work" aria-current={active === 'query-work' ? 'location' : undefined}>Projects</a>
+        <details className="query-mobile-menu" ref={menu}
+          onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}
+          onKeyDown={event => {
+            if (event.key !== 'Escape' || !event.currentTarget.open) return;
+            event.currentTarget.open = false;
+            event.currentTarget.querySelector('summary')?.focus();
+          }}>
+          <summary>Sections</summary>
+          <nav aria-label="Portfolio sections">
+            {links.map(([id, title]) => (
+              <a href={`#${id}`} key={id} aria-current={active === id ? 'location' : undefined}
+                onClick={() => { if (menu.current) menu.current.open = false; }}>{title}</a>
+            ))}
+          </nav>
+        </details>
+        <a className="query-nav-resume" href={resume} download>Résumé <ArrowDownToLine size={15} aria-hidden="true" /></a>
+      </div>
+      <span className="query-page-progress" aria-hidden="true" />
+    </header>
   );
 }
 
