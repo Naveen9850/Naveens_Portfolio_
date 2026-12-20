@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { archive, projects } from '@/content/projects';
 import { additionalExperience, earlierEducation, experience, profile } from '@/content/profile';
 import { CopyEmail, Skills } from './interactions';
@@ -61,9 +62,9 @@ export function Chapters() {
           <details className="query-all-projects">
             <summary>View all projects</summary>
             <ul>
-              {exhibited.map(project => <li key={project.slug}><a href={`/work/${project.slug}`}>{project.title}</a></li>)}
+              {exhibited.map(project => <li key={project.slug}><Link prefetch={false} href={`/work/${project.slug}`}>{project.title}</Link></li>)}
               <li><a href={archive[0].demo}>{archive[0].title}</a></li>
-              <li><a href="/work/llm-fine-tuning">Domain-Specific LLM Fine-Tuning</a></li>
+              <li><Link prefetch={false} href="/work/llm-fine-tuning">Domain-Specific LLM Fine-Tuning</Link></li>
             </ul>
           </details>
         </div>

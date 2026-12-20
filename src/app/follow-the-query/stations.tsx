@@ -2,11 +2,12 @@
 
 import { useTexture } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { CanvasTexture, MathUtils, SRGBColorSpace, type Group } from 'three';
 import { portfolioSkillGroups } from '@/content/profile';
 import { skillEvent } from './interactions';
 import { queryFrameEvent, type OpeningFrame } from './opening';
+import { focusProjectEvent } from './project-gallery';
 
 export const stationDepth = (index: number) => -10 - 5.5 * index;
 const bone = '#E2D6C5';
@@ -35,6 +36,7 @@ function Milestone({ index, height }: { index: number; height: number }) {
 
 function SkillSystem() {
   const [selected, setSelected] = useState(0);
+  const footprint = useRef<Group>(null);
   const system = useRef<Group>(null);
   const labels = useRef<(Group | null)[]>([]);
   const invalidate = useThree(state => state.invalidate);
@@ -59,7 +61,8 @@ function SkillSystem() {
     texture.colorSpace = SRGBColorSpace;
     return texture;
   }), []);
-  useFrame((_, delta) => {
+  useFrame(({ size }, delta) => {
+    footprint.current?.scale.setScalar(size.width / size.height < .86 ? .68 : 1);
     if (!system.current) return;
     const wanted = -selected * Math.PI / 3;
     const current = system.current.rotation.z;
@@ -81,7 +84,7 @@ function SkillSystem() {
   }, [invalidate]);
   useEffect(() => () => textures.forEach(texture => texture.dispose()), [textures]);
   return (
-    <group position={[-1.15, 1.59, stationDepth(2)]}>
+    <group ref={footprint} position={[-1.15, 1.59, stationDepth(2)]}>
       <mesh position={[0, 0, -.32]}>
         <circleGeometry args={[1.74, 64]} /><meshStandardMaterial color={ink} roughness={.45} metalness={.22} />
       </mesh>
@@ -112,29 +115,26 @@ function SkillSystem() {
   );
 }
 
-function Artwork({ image }: { image: string }) {
+function Artwork({ image, index }: { image: string; index: number }) {
   const texture = useTexture(image, loaded => {
     if (Array.isArray(loaded)) return;
     loaded.colorSpace = SRGBColorSpace;
     loaded.needsUpdate = true;
   });
-  return <mesh position={[0, .01, .113]}><planeGeometry args={[2.86, 1.45]} /><meshBasicMaterial map={texture} toneMapped={false} /></mesh>;
+  return <mesh name="query-project-screen" userData={{ index }} position={[0, .01, .113]}><planeGeometry args={[2.86, 1.45]} /><meshBasicMaterial map={texture} toneMapped={false} /></mesh>;
 }
 
-function Surface({ index, image }: { index: number; image: string }) {
-  const terminal = useRef<Group>(null);
-  useFrame(({ size }) => {
-    terminal.current?.scale.setScalar(size.width / size.height < .64 ? .83 : 1);
-  });
+function Surface({ index, image, active }: { index: number; image: string; active: boolean }) {
   return (
-    <group ref={terminal} position={[(index - 1) * 2.8, 1.63 - index * .13, stationDepth(3) - index * .72]} rotation={[0, (1 - index) * .28, 0]}>
+    <group position={[(index - 1) * 2.65, 1.63 - index * .13, -index * .52]} rotation={[0, (1 - index) * .18, 0]} scale={.8}>
       <mesh position={[0, -.98, -.26]}>
         <boxGeometry args={[1.12, .88, .42]} /><meshStandardMaterial color={ink} metalness={.28} roughness={.5} />
       </mesh>
       <mesh>
-        <boxGeometry args={[3.01, 1.63, .22]} /><meshStandardMaterial color={violet} metalness={.28} roughness={.4} />
+        <boxGeometry args={[3.01, 1.63, .22]} />
+        <meshStandardMaterial color={violet} emissive={tracer} emissiveIntensity={active ? .34 : .035} metalness={.28} roughness={.4} />
       </mesh>
-      <Suspense fallback={null}><Artwork image={image} /></Suspense>
+      <Artwork image={image} index={index} />
     </group>
   );
 }
@@ -143,11 +143,43 @@ const screens = [
   '/media/law-chat.webp', '/media/evently-confirmation.webp', '/media/plantx-detection.webp',
 ];
 
+function ProjectScreens() {
+  const { gl } = useThree();
+  const group = useRef<Group>(null);
+  const [active, setActive] = useState(0);
+  useFrame(({ size }) => group.current?.scale.setScalar(size.width / size.height < .86 ? .55 : .85));
+  useEffect(() => {
+    const stage = gl.domElement.closest<HTMLElement>('.query-stage');
+    if (!stage) return;
+    stage.dataset.screens = 'ready';
+    const focus = (event: Event) => setActive((event as CustomEvent<number>).detail);
+    window.addEventListener(focusProjectEvent, focus);
+    return () => {
+      delete stage.dataset.screens;
+      window.removeEventListener(focusProjectEvent, focus);
+    };
+  }, [gl]);
+  return <group position={[0, 0, stationDepth(3)]} ref={group}>
+    {screens.map((image, index) => <Surface key={image} index={index} image={image} active={index === active} />)}
+  </group>;
+}
+
+function StationScene({ frame, index, children }: { frame: RefObject<OpeningFrame>; index: number; children: ReactNode }) {
+  const station = useRef<Group>(null);
+  useFrame(() => {
+    const { journey, progress } = frame.current;
+    if (station.current) {
+      station.current.visible = journey < 0 ? index === 0 && progress > .65 : Math.abs(journey - index) < .72;
+    }
+  });
+  return <group ref={station} visible={false}>{children}</group>;
+}
+
 export function Stations({ frame }: { frame: RefObject<OpeningFrame> }) {
   const [projectTextures, setProjectTextures] = useState(false);
   useEffect(() => {
     const approach = () => {
-      if (frame.current.journey < 2.1) return;
+      if (Math.abs(frame.current.journey - 3) > .95) return;
       setProjectTextures(true);
       window.removeEventListener(queryFrameEvent, approach);
     };
@@ -157,7 +189,7 @@ export function Stations({ frame }: { frame: RefObject<OpeningFrame> }) {
   }, [frame]);
   return (
     <>
-      <group position={[1.55, 0, stationDepth(0)]} rotation={[0, -.32, 0]}>
+      <StationScene frame={frame} index={0}><group position={[1.55, 0, stationDepth(0)]} rotation={[0, -.32, 0]}>
         <mesh position={[0, .09, 0]}><boxGeometry args={[1.78, .18, 1.08]} />
           <meshStandardMaterial color={ink} metalness={.53} roughness={.35} /></mesh>
         {[-.55, .55].map(x => <mesh key={x} position={[x, 1.44, 0]} rotation={[0, 0, x * -.13]}>
@@ -168,11 +200,13 @@ export function Stations({ frame }: { frame: RefObject<OpeningFrame> }) {
           <mesh position={[0, 0, .33]}><planeGeometry args={[.46, .46]} /><meshStandardMaterial color={violet} emissive={tracer} emissiveIntensity={.67} /></mesh>
         </group>
         <pointLight position={[0, 1.47, .68]} color={tracer} intensity={5} distance={2.8} />
-      </group>
-      {[.56, .86, 1.24].map((height, index) => <Milestone key={height} index={index} height={height} />)}
-      <SkillSystem />
-      {projectTextures && screens.map((image, index) => <Surface key={image} index={index} image={image} />)}
-      <group position={[1.35, 0, stationDepth(4)]} rotation={[0, -.24, 0]}>
+      </group></StationScene>
+      <StationScene frame={frame} index={1}>{[.56, .86, 1.24].map((height, index) => <Milestone key={height} index={index} height={height} />)}</StationScene>
+      <StationScene frame={frame} index={2}><SkillSystem /></StationScene>
+      <StationScene frame={frame} index={3}>
+        {projectTextures && <Suspense fallback={null}><ProjectScreens /></Suspense>}
+      </StationScene>
+      <StationScene frame={frame} index={4}><group position={[1.25, 0, stationDepth(4)]} rotation={[0, -.24, 0]} scale={.81}>
         <mesh position={[0, 1.45, -.18]}>
           <boxGeometry args={[.3, 2.9, .36]} /><meshStandardMaterial color={pewter} metalness={.45} roughness={.34} />
         </mesh>
@@ -185,8 +219,8 @@ export function Stations({ frame }: { frame: RefObject<OpeningFrame> }) {
             <boxGeometry args={[.96, .22, .21]} /><meshStandardMaterial color={index === 0 ? bone : violet} metalness={.28} roughness={.35} />
           </mesh>
         </group>)}
-      </group>
-      <group position={[.22, 1.75, stationDepth(5)]} rotation={[0, -.14, 0]}>
+      </group></StationScene>
+      <StationScene frame={frame} index={5}><group position={[.22, 1.69, stationDepth(5)]} rotation={[0, -.14, 0]} scale={.85}>
         <mesh position={[0, .12, -.23]}>
           <boxGeometry args={[5.18, 2.5, .24]} /><meshStandardMaterial color={ink} roughness={.44} metalness={.24} />
         </mesh>
@@ -198,8 +232,8 @@ export function Stations({ frame }: { frame: RefObject<OpeningFrame> }) {
             <planeGeometry args={[.7, .025]} /><meshBasicMaterial color={violet} />
           </mesh>)}
         </group>)}
-      </group>
-      <group position={[0, 0, stationDepth(6)]}>
+      </group></StationScene>
+      <StationScene frame={frame} index={6}><group position={[0, 0, stationDepth(6)]} scale={.84}>
         <mesh position={[0, .78, -.22]}>
           <boxGeometry args={[.29, 1.56, .42]} /><meshStandardMaterial color={ink} metalness={.48} roughness={.31} />
         </mesh>
@@ -217,9 +251,7 @@ export function Stations({ frame }: { frame: RefObject<OpeningFrame> }) {
           </mesh>)}
           <pointLight position={[0, 0, .57]} color={tracer} intensity={10} distance={4.5} />
         </group>
-      </group>
+      </group></StationScene>
     </>
   );
 }
-
-

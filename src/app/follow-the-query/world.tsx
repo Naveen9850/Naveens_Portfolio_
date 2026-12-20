@@ -3,9 +3,10 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { Suspense, useEffect, useMemo, useRef, type RefObject } from 'react';
-import { CatmullRomCurve3, Color, Group, MathUtils, PerspectiveCamera, TubeGeometry, Vector3 } from 'three';
+import { CatmullRomCurve3, Color, Group, MathUtils, PerspectiveCamera, Raycaster, TubeGeometry, Vector2, Vector3 } from 'three';
 import { queryFrameEvent, type OpeningFrame } from './opening';
 import { stationDepth, Stations } from './stations';
+import { openProjectEvent } from './project-gallery';
 
 const room = new Color('#262138');
 const floor = '#343041';
@@ -34,6 +35,21 @@ const viewTrack = new CatmullRomCurve3([
   new Vector3(.33, 1.21, -7.35),
   new Vector3(.59, 1.14, -8.45),
 ]);
+
+// Camera and target coordinates are relative to each station's cable position.
+const stationCameras = [
+  { eye: [-.38, 1.82, 5.35], look: [.15, 1.44, 0], fov: 42 },
+  { eye: [-.77, 2.46, 4.45], look: [.05, .25, -.34], fov: 57 },
+  { eye: [.12, 1.76, 5.15], look: [-.12, 1.55, 0], fov: 45 },
+  { eye: [-.12, 2.16, 4.85], look: [.12, .52, -.5], fov: 55 },
+  { eye: [.50, 1.79, 4.0], look: [.13, 1.58, 0], fov: 43 },
+  { eye: [-.35, 1.97, 4.85], look: [.12, .81, 0], fov: 52 },
+  { eye: [.02, 1.59, 4.45], look: [0, .86, 0], fov: 43 },
+].map(({ eye, look, fov }, index) => ({
+  eye: new Vector3(eye[0], eye[1], eye[2] + stationDepth(index)),
+  look: new Vector3(look[0], look[1], look[2] + stationDepth(index)),
+  fov,
+}));
 
 type WorldProps = {
   frame: RefObject<OpeningFrame>;
@@ -79,7 +95,7 @@ function Architecture() {
               </mesh>
             </group>
           ))}
-          <group position={[side * (side === 1 ? .96 : 1.19), 0, -7.70]}>
+          <group name="query-threshold-post" position={[side * (side === 1 ? .96 : 1.19), 0, -7.70]}>
             <mesh position={[side * .22, .09, -.44]}>
               <boxGeometry args={[.67, .18, 1.72]} />
               <meshStandardMaterial color="#594B66" metalness={.22} roughness={.51} />
@@ -98,13 +114,15 @@ function Architecture() {
 }
 
 function Cinematography({ frame, onReady, onFailure }: WorldProps) {
-  const { invalidate, gl } = useThree();
+  const { invalidate, gl, scene, camera } = useThree();
+  const threshold = useRef<Group>(null);
   const beam = useRef<Group>(null);
   const ready = useRef(false);
   const cameraVectors = useRef({ position: new Vector3(), target: new Vector3() });
   const tangent = useMemo(() => new Vector3(), []);
   const forward = useMemo(() => new Vector3(0, 0, 1), []);
   const channel = useMemo(() => new TubeGeometry(path, 260, .013, 6, false), []);
+  const glow = useMemo(() => new TubeGeometry(path, 260, .039, 8, false), []);
   const followLight = useRef<import('three').PointLight>(null);
 
   useEffect(() => {
@@ -114,15 +132,49 @@ function Cinematography({ frame, onReady, onFailure }: WorldProps) {
       onFailure();
     };
     const repaint = () => invalidate();
+    const ray = new Raycaster();
+    const coords = new Vector2();
+    let pointerStart: { x: number; y: number; scroll: number } | undefined;
+    const hitTest = (event: MouseEvent) => {
+      if (Math.abs(frame.current.journey - 3) > .18 || !(event.target instanceof Element)
+        || event.target.closest('a, button, summary, header, dialog')) return;
+      const bounds = canvas.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right
+        || event.clientY < bounds.top || event.clientY > bounds.bottom) return;
+      coords.set(2 * (event.clientX - bounds.left) / bounds.width - 1, 1 - 2 * (event.clientY - bounds.top) / bounds.height);
+      ray.setFromCamera(coords, camera);
+      return ray.intersectObjects(scene.getObjectsByProperty('name', 'query-project-screen'), false)[0]?.object;
+    };
+    const start = (event: PointerEvent) => {
+      pointerStart = { x: event.clientX, y: event.clientY, scroll: scrollY };
+    };
+    const click = (event: MouseEvent) => {
+      const gesture = pointerStart;
+      pointerStart = undefined;
+      if (!gesture || event.button !== 0 || Math.abs(scrollY - gesture.scroll) > 6
+        || Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 7) return;
+      const hit = hitTest(event);
+      if (hit) window.dispatchEvent(new CustomEvent(openProjectEvent, { detail: hit.userData.index }));
+    };
+    const hover = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') canvas.closest('.query-stage')?.classList.toggle('query-pickable', Boolean(hitTest(event)));
+    };
+    const stage = canvas.closest('.query-opening');
+    stage?.addEventListener('pointerdown', start as EventListener);
+    stage?.addEventListener('pointermove', hover as EventListener);
+    stage?.addEventListener('click', click as EventListener);
     window.addEventListener(queryFrameEvent, repaint);
     canvas.addEventListener('webglcontextlost', onLost, { once: true });
     return () => {
+      stage?.removeEventListener('pointerdown', start as EventListener);
+      stage?.removeEventListener('pointermove', hover as EventListener);
+      stage?.removeEventListener('click', click as EventListener);
       window.removeEventListener(queryFrameEvent, repaint);
       canvas.removeEventListener('webglcontextlost', onLost);
     };
-  }, [gl, invalidate, onFailure]);
+  }, [gl, invalidate, onFailure, camera, frame, scene]);
 
-  useEffect(() => () => channel.dispose(), [channel]);
+  useEffect(() => () => { channel.dispose(); glow.dispose(); }, [channel, glow]);
 
   useFrame(({ camera, size }) => {
     const { progress, journey, pointerX, pointerY } = frame.current;
@@ -131,34 +183,48 @@ function Cinematography({ frame, onReady, onFailure }: WorldProps) {
     const mobile = size.width / size.height < .86;
     const lens = camera as PerspectiveCamera;
     const pointerWeight = 1 - MathUtils.smoothstep(phase, 0, .18);
+    let fov = MathUtils.lerp(36, stationCameras[0].fov, phase);
     cameraTrack.getPoint(phase, position);
     viewTrack.getPoint(phase, target);
     if (journey >= 0) {
-      const slide = journey * 5.5;
-      const clearance = MathUtils.smoothstep(journey, 0, 1) * .89;
-      position.set(.69 + Math.sin(journey * .9) * .31, 1.72 + Math.sin(journey * .7) * .22, -4.29 - slide - clearance);
-      target.set(.59 - Math.sin(journey * .9) * .45, 1.14 + MathUtils.smoothstep(journey, 1, 3) * .36, -8.45 - slide);
-      if (size.width / size.height < .64) {
-        const skillFocus = 1 - MathUtils.smoothstep(Math.abs(journey - 3), .05, .48);
-        const projectFocus = MathUtils.smoothstep(journey, 3.55, 4) * (1 - MathUtils.smoothstep(journey, 6, 6.45));
-        target.x = MathUtils.lerp(MathUtils.lerp(target.x, 0, skillFocus), .32, projectFocus);
+      const index = Math.floor(journey);
+      const from = stationCameras[index];
+      const to = stationCameras[Math.min(index + 1, stationCameras.length - 1)];
+      const ease = MathUtils.smoothstep(journey - index, 0, 1);
+      position.copy(from.eye).lerp(to.eye, ease);
+      target.copy(from.look).lerp(to.look, ease);
+      fov = MathUtils.lerp(from.fov, to.fov, ease);
+      if (mobile) {
+        const hub = 1 - MathUtils.smoothstep(Math.abs(journey - 2), .04, .64);
+        position.x -= .9 * hub;
+        target.x -= .9 * hub;
+        target.y -= .37 * hub;
       }
+    } else {
+      const arrival = MathUtils.smoothstep(phase, .72, 1);
+      position.lerp(stationCameras[0].eye, arrival);
+      target.lerp(stationCameras[0].look, arrival);
     }
     position.x += pointerX * .10 * pointerWeight;
     position.y += -pointerY * .06 * pointerWeight + (mobile ? .12 : 0);
     target.y -= mobile ? .12 : 0;
     lens.position.copy(position);
     lens.lookAt(target);
-    lens.fov = MathUtils.lerp(mobile ? 48 : 36, mobile ? 51 : 43, phase);
+    lens.fov = fov + (mobile ? 10 : 0);
     lens.updateProjectionMatrix();
 
+    const showThreshold = journey < 0 && progress < .93;
+    if (threshold.current?.visible !== showThreshold) {
+      if (threshold.current) threshold.current.visible = showThreshold;
+      scene.getObjectsByProperty('name', 'query-threshold-post').forEach(post => { post.visible = showThreshold; });
+    }
     if (beam.current) {
       const point = journey >= 0 ? .29 + .71 * Math.min(1, journey / 6) : .008 + .282 * phase;
       path.getPointAt(point, beam.current.position);
       path.getTangentAt(point, tangent);
       beam.current.quaternion.setFromUnitVectors(forward, tangent);
     }
-    if (followLight.current) followLight.current.position.set(1.45, 3.5, target.z + 1.55);
+    if (followLight.current) followLight.current.position.set(target.x + 1.45, 3.5, target.z + 1.95);
     if (!ready.current) {
       ready.current = true;
       window.requestAnimationFrame(onReady);
@@ -176,10 +242,13 @@ function Cinematography({ frame, onReady, onFailure }: WorldProps) {
       <pointLight color="#FFDBB1" intensity={31} distance={8} decay={2} position={[.7, 2.6, -7.4]} />
       <pointLight ref={followLight} color="#F7DBC3" intensity={31} distance={8} decay={2} />
       <Architecture />
-      <Fins />
+      <group ref={threshold}><Fins /></group>
       <Stations frame={frame} />
       <mesh geometry={channel}>
         <meshBasicMaterial color="#C1A0FF" toneMapped={false} />
+      </mesh>
+      <mesh geometry={glow}>
+        <meshBasicMaterial color="#C1A0FF" transparent opacity={.18} depthWrite={false} toneMapped={false} />
       </mesh>
       <group ref={beam}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>

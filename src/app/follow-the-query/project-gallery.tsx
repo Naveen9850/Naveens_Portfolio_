@@ -1,9 +1,12 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import { cropLabels, eventlyMetrics, type Project } from '@/content/projects';
+
+export const openProjectEvent = 'query:open-project';
+export const focusProjectEvent = 'query:focus-project';
 
 export function ProjectGallery({ projects }: { projects: readonly Project[] }) {
   const gallery = useRef<HTMLOListElement>(null);
@@ -12,11 +15,31 @@ export function ProjectGallery({ projects }: { projects: readonly Project[] }) {
   const [opened, setOpened] = useState(0);
   const project = projects[opened];
 
+  const openCase = useCallback((index: number) => {
+    if (!projects[index] || !panel.current || panel.current.open) return;
+    setOpened(index);
+    if (gallery.current && gallery.current.scrollWidth <= gallery.current.clientWidth) setSelected(index);
+    panel.current.showModal();
+  }, [projects]);
+
+  useEffect(() => {
+    const show = (event: Event) => openCase((event as CustomEvent<number>).detail);
+    window.addEventListener(openProjectEvent, show);
+    return () => window.removeEventListener(openProjectEvent, show);
+  }, [openCase]);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(focusProjectEvent, { detail: selected }));
+  }, [selected]);
+
   function move(index: number) {
     const next = Math.min(projects.length - 1, Math.max(0, index));
     const strip = gallery.current;
     const card = strip?.children[next];
     if (!strip || !card) return;
+    if (strip.scrollWidth <= strip.clientWidth) {
+      setSelected(next);
+      return;
+    }
     const left = strip.scrollLeft + card.getBoundingClientRect().left - strip.getBoundingClientRect().left;
     strip.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
@@ -47,21 +70,21 @@ export function ProjectGallery({ projects }: { projects: readonly Project[] }) {
       }}>
       {projects.map((item, index) => {
         const shot = item.images.find(image => image.src.includes('confirmation')) ?? item.images[0];
-        return <li key={item.slug} id={`gallery-${item.slug}`}>
-          <a href={`/work/${item.slug}`} aria-label={`Read case study for ${item.short}`} aria-haspopup="dialog"
+        return <li key={item.slug} id={`gallery-${item.slug}`} data-selected={selected === index ? 'true' : undefined}>
+          <div className="query-monitor">
+            <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height}
+              sizes="(max-width: 640px) 80vw, (max-width: 1000px) 64vw, 600px" />
+          </div>
+          <a href={`/work/${item.slug}`} className="query-gallery-title"
+            aria-describedby={`query-gallery-summary-${item.slug}`} aria-haspopup="dialog"
             onClick={event => {
               if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !panel.current) return;
               event.preventDefault();
-              setOpened(index);
-              panel.current.showModal();
+              openCase(index);
             }}>
-            <div className="query-monitor">
-              <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height}
-                sizes="(max-width: 640px) 80vw, (max-width: 1000px) 64vw, 600px" />
-            </div>
-            <span className="query-gallery-title">{item.short}<ArrowUpRight size={19} aria-hidden="true" /></span>
-            <span className="query-gallery-summary">{item.summary}</span>
+            {item.short}<ArrowUpRight size={19} aria-hidden="true" />
           </a>
+          <p className="query-gallery-summary" id={`query-gallery-summary-${item.slug}`}>{item.summary}</p>
         </li>;
       })}
     </ol>

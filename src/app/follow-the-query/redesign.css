@@ -15,7 +15,6 @@
 .query-page-progress { position: absolute; inset: auto 0 -1px; height: 2px; background: var(--query-trace);
   transform: scaleX(var(--query-page-progress, 0)); transform-origin: left; pointer-events: none; }
 .query-page :focus-visible { outline: 2px solid var(--query-trace); outline-offset: 4px; }
-[data-camera='enabled'] .query-chapters .query-caption::before { display: none; }
 .query-stage[data-travelling='true']::after {
   background: linear-gradient(0deg, #171121e8, #1c152ab0 17%, #241a3538 56%, transparent 80%);
 }
@@ -41,9 +40,10 @@
 .query-gallery { --gallery-card: min(70vw, 35rem); display: grid; grid-auto-flow: column; grid-auto-columns: var(--gallery-card);
   gap: clamp(.8rem, 2vw, 1.5rem); list-style: none; overflow-x: auto; margin: 0;
   padding: .4rem calc(100% - var(--gallery-card)) .55rem 0; scroll-snap-type: x mandatory; scrollbar-color: #b89edb #342744; }
-.query-gallery li { scroll-snap-align: start; }
-.query-gallery a { display: block; padding: .35rem; text-decoration: none; }
-.query-gallery a:focus-visible { outline-offset: -1px; }
+.query-gallery li { scroll-snap-align: start; position: relative; padding: .35rem; }
+.query-gallery a { text-decoration: none; }
+.query-gallery a::after { position: absolute; inset: 0; content: ''; }
+.query-gallery a:focus-visible::after { outline: 2px solid var(--query-trace); outline-offset: -1px; }
 .query-monitor { padding: .36rem; border: 1px solid #ba9ddb; border-radius: .45rem; background: linear-gradient(135deg,#594574,#2a223c 55%,#9177b4);
   box-shadow: .25rem .45rem 0 #130e1f, 0 .8rem 2rem #130e1f; }
 .query-monitor img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: contain; background: #191322; }
@@ -68,7 +68,7 @@
 .query-chips { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; }
 .query-chips li { border: 1px solid var(--station-line); padding: .26rem .6rem; border-radius: 3rem; font-size: .84rem; }
 @media (max-width: 640px) {
-  .query-gallery { --gallery-card: 83%; }
+  .query-gallery { --gallery-card: 74vw; }
   .query-work-station .query-station-content { padding-top: 0; }
 }
 
@@ -160,3 +160,64 @@ html:has(.query-page) { scroll-padding-top: 0; }
 .query-about p { color: var(--station-muted); max-width: 46ch; }
 .query-about .query-proof-chips { margin-block: 1.05rem; }
 .query-proof-chips li { color: var(--query-bone); background: #332645; }
+
+
+.query-opening:not([data-camera='enabled']) > .query-stage { position: relative; }
+.query-opening:not([data-camera='enabled']) .query-travel { display: none; }
+.query-opening:not([data-camera='enabled']) .query-chapters,
+.query-opening:has(.query-stage[data-world='still']) .query-chapters {
+  background: #251d35;
+}
+.query-opening:not([data-camera='enabled']) .query-chapters::before,
+.query-opening:has(.query-stage[data-world='still']) .query-chapters::before {
+  content: ''; position: absolute; z-index: 1; inset: 0 auto 0 max(.45rem, calc(var(--query-inset) / 3));
+  width: 1px; background: #bb9ce6; box-shadow: 0 0 1rem #bb9ce6; pointer-events: none;
+}
+.query-opening:not([data-camera='enabled']) .query-stop,
+.query-opening:has(.query-stage[data-world='still']) .query-stop {
+  background: radial-gradient(ellipse at 82% 10%, #43305d 0%, transparent 58%), linear-gradient(145deg, #241b34, #1a1325);
+  border-bottom: 1px solid #755d9650;
+}
+[data-camera='enabled'] .query-stop { position: relative; isolation: isolate; }
+[data-camera='enabled'] .query-stop::before {
+  position: absolute; inset: 0; content: ''; z-index: -1;
+  background: linear-gradient(0deg, #171120d6 1%, #1912258c 16%, transparent 57%);
+  pointer-events: none;
+}
+[data-camera='enabled'] :is(.query-about,.query-experience-station)::before {
+  background: radial-gradient(ellipse at 10% 48%, #171020f5 0%, #171020bd 28%, transparent 68%);
+}
+[data-camera='enabled'] .query-skills::before {
+  background: radial-gradient(ellipse at 100% 50%, #171020fb, #171020ab 32%, transparent 74%);
+}
+.query-station-content { text-shadow: 0 1px 10px #130f1d; }
+.query-gallery a, .query-plaque, .query-dialog { text-shadow: none; }
+.query-contact-station .query-station-content { padding-bottom: 1rem; }
+.query-opening:not([data-camera='enabled']) .query-contact-station::before,
+.query-opening:has(.query-stage[data-world='still']) .query-contact-station::before {
+  content: ''; position: absolute; aspect-ratio: 1; width: 4rem; left: calc(50% - 2rem); top: 4rem; border: .25rem double #e3c8ff;
+  border-radius: 50%; box-shadow: 0 0 1.5rem #ac7fef, inset 0 0 .8rem #ac7fef; pointer-events: none;
+}
+.query-opening:not([data-camera='enabled']) .query-contact-station { position: relative; padding-top: 10rem; }
+@media (min-width: 641px) and (max-width: 980px) {
+  [data-camera='enabled'] .query-skills { align-items: flex-end; }
+  [data-camera='enabled'] .query-skills::before { background: linear-gradient(0deg,#191124e8,#19112495 34%,transparent 65%); }
+}
+@media (max-width: 640px) {
+  .query-stop { padding-block: 4.2rem 3.6rem; }
+  .query-stop h2 { scroll-margin-top: 4.2rem; }
+}
+
+
+.query-stage.query-pickable { cursor: pointer; }
+@media (min-width: 641px) {
+  .query-stage[data-world='live'][data-screens='ready'] ~ .query-chapters .query-work-station .query-gallery {
+    grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem;
+    padding: 0; overflow: visible; scroll-snap-type: none;
+  }
+  .query-stage[data-world='live'][data-screens='ready'] ~ .query-chapters .query-work-station .query-monitor { display: none; }
+  .query-stage[data-world='live'][data-screens='ready'] ~ .query-chapters .query-work-station .query-gallery a { padding: .4rem .2rem .65rem; }
+  .query-stage[data-world='live'][data-screens='ready'] ~ .query-chapters .query-work-station .query-gallery li { border-top: 1px solid var(--station-line); }
+  .query-stage[data-world='live'][data-screens='ready'] ~ .query-chapters .query-work-station .query-gallery li[data-selected='true'] { border-top-color: var(--query-trace); }
+  .query-stage[data-world='live'][data-screens='ready'] ~ .query-chapters .query-work-station .query-gallery-title { font-size: clamp(1.25rem, 2.15vw, 2rem); }
+}
