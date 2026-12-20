@@ -1,11 +1,12 @@
 import Link from 'next/link';
-import { archive, projects } from '@/content/projects';
+import { archive, earlierPortfolioProjects, projects } from '@/content/projects';
 import { additionalExperience, earlierEducation, experience, profile } from '@/content/profile';
 import { CopyEmail, Skills } from './interactions';
 import { ProjectGallery } from './project-gallery';
 import { CertificateWall } from './certificate-wall';
 import { PortMotion } from './port-motion';
 import { PortFooter } from './port-footer';
+import { PortStation } from './port-frame';
 
 export const chapterLinks = [
   ['query-top', 'Hero'], ['query-about', 'Who Am I'], ['query-academic', 'Academic Journey'],
@@ -14,6 +15,7 @@ export const chapterLinks = [
 ] as const;
 
 const exhibited = projects.filter(project => ['legal-rag', 'evently', 'plantx'].includes(project.slug));
+const queryProjects = [...exhibited, ...projects.filter(project => ['nemo-ai', 'llm-fine-tuning', 'payments'].includes(project.slug))];
 const [puc, ssc] = earlierEducation;
 const study = [
   { ...ssc, label: 'SSC' }, { ...puc, label: 'PUC' },
@@ -58,20 +60,19 @@ export function Chapters() {
           <Skills />
         </div>
       </section>
-      <section id="query-work" className="query-stop query-work-station" data-query-stop="projects" aria-labelledby="query-work-title">
-        <div className="query-station-content">
-          <h2 className="query-station-title" id="query-work-title">Projects</h2>
-          <ProjectGallery projects={exhibited} />
-          <details className="query-all-projects">
+      <PortStation id="query-work" stop="projects" eyebrow="Featured works" title="Projects" className="port-projects">
+          <ProjectGallery projects={queryProjects} />
+          <details className="query-all-projects port-archive port-glass" data-port-reveal>
             <summary>View all projects</summary>
             <ul>
-              {exhibited.map(project => <li key={project.slug}><Link prefetch={false} href={`/work/${project.slug}`}>{project.title}</Link></li>)}
-              <li><a href={archive[0].demo}>{archive[0].title}</a></li>
-              <li><Link prefetch={false} href="/work/llm-fine-tuning">Domain-Specific LLM Fine-Tuning</Link></li>
+              {queryProjects.map(project => <li key={project.slug}><Link prefetch={false} href={`/work/${project.slug}`}>{project.title}</Link></li>)}
+              {[...archive, ...earlierPortfolioProjects].map(item => <li key={item.title}>
+                {'demo' in item ? <a href={item.demo}>{item.title}</a> : <strong>{item.title}</strong>}
+                <p>{item.description}</p>
+              </li>)}
             </ul>
           </details>
-        </div>
-      </section>
+      </PortStation>
       <section id="query-experience" className="query-stop query-experience-station" data-query-stop="experience" aria-labelledby="query-experience-title">
         <div className="query-station-content">
           <h2 id="query-experience-title" className="query-station-title">Experience</h2>

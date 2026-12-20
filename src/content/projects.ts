@@ -114,6 +114,36 @@ export const projects: readonly Project[] = [
     repo: 'https://github.com/Naveen9850/backend_project_NPG', demo: 'https://frontend-project-npg.vercel.app/',
   },
   {
+    slug: 'nemo-ai', title: 'Nemo AI Financial Assistant', short: 'Nemo AI',
+    category: 'AI · Mobile application', accent: '#b9a8f5',
+    status: 'Android emulator and synthetic web prototype',
+    summary: 'An Expo financial assistant with a spending estimate, purchase scenarios, bank-statement review, and an AI chat grounded in the user’s recorded activity.',
+    problem: 'People need to distinguish recorded income and expenses from estimates, understand a projected shortfall, and review imported transactions before saving them.',
+    solution: 'Nemo shows actuals alongside SafeSpend estimates, models purchase scenarios, and previews supported PDF statement entries for review. Gemini selects available assistant tools, while FastAPI owns calculations and formats the results.',
+    contribution: 'I brought the Expo screens and FastAPI service together around a typed API, integrated Supabase and Gemini, and verified the synthetic walkthrough and Android emulator preview.',
+    decisions: [
+      { title: 'Show actuals and estimates separately', description: 'Actuals come from recorded activity. SafeSpend and Future are estimates and can show a shortfall.' },
+      { title: 'Review imported statements', description: 'SmartScan extracts entries from supported statement PDFs and presents a review step before saving selected entries.' },
+      { title: 'Keep financial calculations in the backend', description: 'The assistant selects available tools. The backend computes figures and returns structured results.' },
+    ],
+    stack: ['Expo', 'React Native', 'TypeScript', 'Python', 'FastAPI', 'Supabase', 'PostgreSQL', 'Gemini', 'Render'],
+    stages: [
+      { label: 'Track', tech: 'Expo / React Native', detail: 'Record transactions and see actual income and expenses alongside the SafeSpend estimate.' },
+      { label: 'Review', tech: 'FastAPI / SmartScan', detail: 'Review extracted entries from supported bank-statement PDFs before saving them.' },
+      { label: 'Ask', tech: 'Gemini tools', detail: 'The assistant selects a backend tool to answer questions about recorded activity.' },
+      { label: 'Plan', tech: 'Nemo Future', detail: 'Estimate the monthly amount needed for a purchase and see any projected shortfall.' },
+    ],
+    images: [
+      { src: '/media/nemo/safespend.webp', alt: 'Nemo SafeSpend home with synthetic balances and spending categories', caption: 'SafeSpend · synthetic walkthrough', width: 412, height: 892 },
+      { src: '/media/nemo/assistant.webp', alt: 'Ask Nemo screen with suggested money questions and a message composer', caption: 'Ask Nemo · synthetic walkthrough', width: 412, height: 892 },
+      { src: '/media/nemo/plan.webp', alt: 'Nemo Future purchase estimate with synthetic savings and goals', caption: 'Nemo Future · synthetic walkthrough', width: 412, height: 892 },
+    ],
+    results: [
+      'Verified the synthetic web walkthrough and installed and launched the preview on an Android emulator.',
+      'The project recorded integration checks for Supabase authentication, Postgres and Gemini tool calling using disposable accounts.',
+    ],
+  },
+  {
     slug: 'kvolt', title: 'KVolt', short: 'KVolt', category: 'EV charging · Client project', accent: '#e1b088',
     status: 'Ongoing Client Project — In Development', concept: true,
     summary: 'A client website in development for an EV charging business, with an interactive visual direction and a station discovery concept.',
