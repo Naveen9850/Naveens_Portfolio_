@@ -1,5 +1,5 @@
 import { archive, projects } from '@/content/projects';
-import { credentials, earlierEducation, experience, profile } from '@/content/profile';
+import { additionalExperience, credentials, earlierEducation, experience, profile } from '@/content/profile';
 import { Skills } from './interactions';
 import { ProjectGallery } from './project-gallery';
 
@@ -59,17 +59,23 @@ export function Chapters() {
           </details>
         </div>
       </section>
-      <section id="query-experience" aria-labelledby="query-experience-title">
-        {experience.slice(0, 2).map((role, index) => (
-          <article key={role.title} className="query-stop" data-query-stop="experience">
-            <div className="query-caption">
-              {index === 0 && <h2 id="query-experience-title" className="query-section-name">Experience</h2>}
-              <p className="query-datum">{role.date}</p>
-              <h3>{role.title}</h3>
-              <p>{role.place}</p><p>{role.description}</p>
-            </div>
-          </article>
-        ))}
+      <section id="query-experience" className="query-stop query-experience-station" data-query-stop="experience" aria-labelledby="query-experience-title">
+        <div className="query-station-content">
+          <h2 id="query-experience-title" className="query-station-title">Experience</h2>
+          <ol className="query-role-timeline">
+            {[...experience.slice(0, 2), ...additionalExperience].map(role => (
+              <li key={role.title}>
+                <details>
+                  <summary>
+                    <span className="query-role-date">{'date' in role ? role.date : 'Date pending'}</span>
+                    <strong>{role.title}</strong><span>{role.place}</span>
+                  </summary>
+                  <ul><li>{role.description}</li></ul>
+                </details>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
       <section id="query-certificates" className="query-stop" data-query-stop="certificates" aria-labelledby="query-certificates-title">
         <div className="query-caption">

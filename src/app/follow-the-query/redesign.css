@@ -71,3 +71,20 @@
   .query-gallery { --gallery-card: 83%; }
   .query-work-station .query-station-content { padding-top: 0; }
 }
+
+
+.query-experience-station { align-items: center; }
+.query-experience-station .query-station-content { max-width: 38rem; }
+.query-role-timeline { margin: 1.6rem 0 0 .36rem; padding-left: 1.35rem; border-left: 1px solid #c9aaf9; list-style: none; }
+.query-role-timeline > li { position: relative; }
+.query-role-timeline > li::before { content: ''; position: absolute; left: -1.7rem; top: 1.15rem; width: .62rem; height: .62rem;
+  border: 2px solid #f3dfff; background: #9d74d3; border-radius: 50%; box-shadow: 0 0 1rem #be9bf6a6; }
+.query-role-timeline summary { display: grid; gap: .08rem; cursor: pointer; position: relative; padding: .65rem 2.1rem .7rem 0;
+  border-bottom: 1px solid var(--station-line); list-style: none; }
+.query-role-timeline summary::-webkit-details-marker { display: none; }
+.query-role-timeline summary::after { content: '+'; position: absolute; right: .2rem; top: .95rem; color: var(--query-trace); font-size: 1.3rem; }
+.query-role-timeline details[open] summary::after { content: '−'; }
+.query-role-timeline summary strong { font-size: clamp(1.09rem, 1.85vw, 1.45rem); letter-spacing: -.027em; }
+.query-role-timeline summary span, .query-role-timeline details ul { color: var(--station-muted); font-size: .86rem; }
+.query-role-timeline .query-role-date { font-size: .76rem; font-weight: 620; color: var(--query-trace); }
+.query-role-timeline details ul { margin: .45rem 0 .65rem; padding-left: 1rem; max-width: 48ch; }

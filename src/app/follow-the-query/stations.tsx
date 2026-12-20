@@ -114,14 +114,20 @@ export function Stations({ frame }: { frame: RefObject<OpeningFrame> }) {
       {[.56, .86, 1.24].map((height, index) => <Milestone key={height} index={index} height={height} />)}
       <SkillSystem />
       {projectTextures && screens.map((image, index) => <Surface key={image} index={index} image={image} />)}
-      {[7, 8, 9].map(index => (
-        <group key={index} position={[index % 2 ? .65 : -.54, .96, stationDepth(index)]}>
-          <mesh rotation={[0, index % 2 ? -.24 : .19, .16]}>
-            <boxGeometry args={[.38, 1.82, .52]} /><meshStandardMaterial color={pewter} metalness={.45} roughness={.33} />
+      <group position={[1.35, 0, stationDepth(4)]} rotation={[0, -.24, 0]}>
+        <mesh position={[0, 1.45, -.18]}>
+          <boxGeometry args={[.3, 2.9, .36]} /><meshStandardMaterial color={pewter} metalness={.45} roughness={.34} />
+        </mesh>
+        <mesh position={[0, 1.38, .055]}>
+          <cylinderGeometry args={[.017, .017, 2.76, 12]} /><meshBasicMaterial color={tracer} toneMapped={false} />
+        </mesh>
+        {[2.58, 1.88, 1.18, .48].map((height, index) => <group key={height} position={[0, height, .08]}>
+          <mesh><sphereGeometry args={[.084, 16, 12]} /><meshStandardMaterial color={bone} emissive={tracer} emissiveIntensity={.75} /></mesh>
+          <mesh position={[index % 2 ? -.55 : .55, 0, -.06]}>
+            <boxGeometry args={[.96, .22, .21]} /><meshStandardMaterial color={index === 0 ? bone : violet} metalness={.28} roughness={.35} />
           </mesh>
-          <mesh position={[0, .55, .27]}><boxGeometry args={[.25, .03, .03]} /><meshBasicMaterial color={tracer} /></mesh>
-        </group>
-      ))}
+        </group>)}
+      </group>
       <group position={[.54, .54, stationDepth(10)]} rotation={[0, -.23, 0]}>
         {[0, 1, 2].map(index => (
           <mesh key={index} position={[index * .17, index * .13, -index * .21]} rotation={[.28, 0, 0]}>
