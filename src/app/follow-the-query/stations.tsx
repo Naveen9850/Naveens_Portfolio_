@@ -17,14 +17,17 @@ const tracer = '#D9BCFF';
 
 function Milestone({ index, height }: { index: number; height: number }) {
   return (
-    <group position={[index % 2 === 0 ? .65 : -.48, 0, stationDepth(index)]} rotation={[0, index % 2 === 0 ? -.26 : .24, 0]}>
+    <group position={[(index - 1) * 1.33 + .05, 0, stationDepth(1) - index * .48]} rotation={[0, -.09, 0]}>
       <mesh position={[0, height / 2, 0]}>
-        <cylinderGeometry args={[.69, .92, height, 6]} />
-        <meshStandardMaterial color={violet} metalness={.35} roughness={.46} />
+        <boxGeometry args={[1.1, height, .85]} />
+        <meshStandardMaterial color={violet} metalness={.34} roughness={.29} />
       </mesh>
       <mesh position={[0, height + .035, 0]}>
-        <cylinderGeometry args={[.64, .68, .07, 6]} />
-        <meshStandardMaterial color={bone} roughness={.66} />
+        <boxGeometry args={[1.06, .07, .82]} />
+        <meshStandardMaterial color={bone} roughness={.42} />
+      </mesh>
+      <mesh position={[0, height * .56, .429]}>
+        <planeGeometry args={[.031, height * .65]} /><meshBasicMaterial color={tracer} toneMapped={false} />
       </mesh>
     </group>
   );

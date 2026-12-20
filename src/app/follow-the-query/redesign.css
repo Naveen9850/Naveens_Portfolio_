@@ -137,3 +137,17 @@
 .query-skills .query-panel-links { margin: .4rem 0 0; }
 .query-skill-list summary { min-height: 44px; align-content: center; cursor: pointer; width: fit-content; color: var(--query-trace); }
 .query-skill-list dl { margin-block: .45rem 0; color: var(--station-muted); }
+
+
+.query-academic-station { justify-content: center; }
+.query-academic-station .query-station-content { max-width: 62rem; }
+.query-station-kicker { color: var(--station-muted); font-size: 1rem; font-weight: 650; }
+.query-study-path { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.45rem, 3vw, 2rem);
+  list-style: none; border-top: 1px solid var(--station-line); margin: 1rem 0 1.5rem; padding: 0; }
+.query-study-path li { position: relative; padding: .8rem 0 0; display: grid; align-content: start; gap: .13rem; }
+.query-study-path li::before { content: ''; position: absolute; top: -.25rem; left: 0; width: .5rem; height: .5rem;
+  border-radius: 50%; background: var(--query-trace); box-shadow: 0 0 .75rem var(--query-trace); }
+.query-study-path li strong { font-size: 1.1rem; }
+.query-study-path li span { color: var(--station-muted); font-size: clamp(.71rem, 1.4vw, .88rem); }
+.query-academic-station .query-station-title span { color: var(--query-trace); }
+.query-academic-station p { color: var(--station-muted); max-width: 55ch; }

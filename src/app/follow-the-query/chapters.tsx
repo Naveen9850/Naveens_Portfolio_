@@ -27,18 +27,19 @@ export function Chapters() {
           <p>I’m a 2026 computer science graduate building full-stack applications, AI agents and reliable backend services.</p>
         </div>
       </section>
-      <section id="query-academic" aria-labelledby="query-academic-title">
-        {study.map((item, index) => (
-          <article className="query-stop" data-query-stop="study" key={item.label}>
-            <div className="query-caption">
-              {index === 0 && <h2 id="query-academic-title" className="query-section-name">Academic Journey</h2>}
-              <p className="query-datum">{item.date}</p>
-              <h3>{item.label} <span>{item.result}</span></h3>
-              <p>{item.institution}</p>
-              {index === 2 && <p>Computer Science & Engineering, AI & ML</p>}
-            </div>
-          </article>
-        ))}
+      <section id="query-academic" className="query-stop query-academic-station" data-query-stop="study" aria-labelledby="query-academic-title">
+        <div className="query-station-content">
+          <h2 id="query-academic-title" className="query-station-kicker">Academic Journey</h2>
+          <ol className="query-study-path" aria-label="Education milestones">
+            {study.map(item => <li key={item.label}>
+              <span>{item.date}</span><strong>{item.label}</strong>
+              <span>{item.institution}</span>
+              {item.label !== 'B.Tech' && <span>{item.result}</span>}
+            </li>)}
+          </ol>
+          <h3 className="query-station-title">B.Tech <span>{study[2].result}</span></h3>
+          <p>Computer Science &amp; Engineering, Artificial Intelligence &amp; Machine Learning</p>
+        </div>
       </section>
       <section id="query-skills" className="query-stop query-skills" data-query-stop="skills" aria-labelledby="query-skills-title">
         <div className="query-station-content">
