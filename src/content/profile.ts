@@ -81,9 +81,9 @@ type Credential = {
 };
 
 export const credentials: readonly Credential[] = [
-  { title: 'Programming in Java', issuer: 'NPTEL', category: 'Programming', description: 'Object-oriented programming, exception handling, and multithreading.' },
+  { title: 'Programming in Java', issuer: 'NPTEL', category: 'Programming', description: 'Object-oriented programming, data structures, exception handling, multithreading, and GUI development.' },
   { title: 'Chatbot Development', issuer: null, category: 'Conversational AI', description: 'Conversational flows, natural language processing, and messaging integration.' },
-  { title: 'Cybersecurity Fundamentals', issuer: null, category: 'Security', description: 'Threat identification, phishing awareness, and foundational security operations.' },
+  { title: 'Cybersecurity Fundamentals', issuer: null, category: 'Security', description: 'Phishing, social engineering, threat identification, and security operations centre fundamentals.' },
 ];
 
 export const process = [

@@ -223,3 +223,12 @@ html:has(.query-page) { scroll-padding-top: 3.65rem; }
 @media (prefers-reduced-motion: no-preference) {
   .port-timeline-item .port-recent-node { animation: port-pulse 2s ease-in-out infinite; }
 }
+.port-certificate-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; margin-bottom: 1.2rem; }
+.port-certificate-filters button { font-family: var(--port-mono); font-size: .72rem; color: var(--port-muted); min-height: 44px;
+  padding: .38rem .7rem; background: var(--port-glass); border: 1px solid var(--port-border); border-radius: .6rem; }
+.port-certificate-filters button[aria-pressed='true'] { color: #251833; background: var(--port-gradient); }
+.port-plaque { text-align: center; justify-items: center; align-content: start; gap: .85rem; }
+.port-plaque:not([hidden]) { display: grid; }
+.port-plaque::after { inset: 0 .7rem auto; }
+.port-plaque .port-icon { width: 3.45rem; height: 3.45rem; }
+.port-certificate-note { margin: 1.1rem auto 0; text-align: center; color: var(--port-muted); }

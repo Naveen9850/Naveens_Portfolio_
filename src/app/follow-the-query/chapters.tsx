@@ -88,12 +88,10 @@ export function Chapters() {
           </li>)}
         </ol>
       </PortStation>
-      <section id="query-certificates" className="query-stop query-certificate-station" data-query-stop="certificates" aria-labelledby="query-certificates-title">
-        <div className="query-station-content">
-          <h2 className="query-station-title" id="query-certificates-title">Certificates</h2>
-          <CertificateWall />
-        </div>
-      </section>
+      <PortStation id="query-certificates" stop="certificates" eyebrow="Learning record" title="Certificates">
+        <CertificateWall />
+        <p className="port-certificate-note" data-port-reveal>Certified participant in AI-Quest, a national technical symposium.</p>
+      </PortStation>
       <section id="query-contact" className="query-stop query-contact-station" data-query-stop="contact" aria-labelledby="query-contact-title">
         <div className="query-station-content">
           <h2 id="query-contact-title" className="query-station-title">Let’s connect</h2>
