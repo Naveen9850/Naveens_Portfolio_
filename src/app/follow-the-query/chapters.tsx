@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import { archive, earlierPortfolioProjects, projects } from '@/content/projects';
-import { additionalExperience, earlierEducation, experience, profile } from '@/content/profile';
+import { earlierEducation, portfolioTimeline, profile } from '@/content/profile';
 import { CopyEmail, Skills } from './interactions';
 import { ProjectGallery } from './project-gallery';
 import { CertificateWall } from './certificate-wall';
 import { PortMotion } from './port-motion';
 import { PortFooter } from './port-footer';
-import { PortStation } from './port-frame';
+import { PortChips, PortStation } from './port-frame';
 
 export const chapterLinks = [
   ['query-top', 'Hero'], ['query-about', 'Who Am I'], ['query-academic', 'Academic Journey'],
@@ -73,24 +73,21 @@ export function Chapters() {
             </ul>
           </details>
       </PortStation>
-      <section id="query-experience" className="query-stop query-experience-station" data-query-stop="experience" aria-labelledby="query-experience-title">
-        <div className="query-station-content">
-          <h2 id="query-experience-title" className="query-station-title">Experience</h2>
-          <ol className="query-role-timeline">
-            {[...experience.slice(0, 2), ...additionalExperience].map(role => (
-              <li key={role.title}>
-                <details>
-                  <summary>
-                    <span className="query-role-date">{'date' in role ? role.date : 'Date pending'}</span>
-                    <strong>{role.title}</strong><span>{role.place}</span>
-                  </summary>
-                  <ul><li>{role.description}</li></ul>
-                </details>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <PortStation id="query-experience" stop="experience" eyebrow="Work history" title="Experience" className="port-tinted">
+        <ol className="port-experience">
+          {portfolioTimeline.map((role, index) => <li key={role.title} className="port-timeline-item">
+            <i className={index === 0 ? 'port-recent-node' : undefined} aria-hidden="true" />
+            <article className="port-glass" data-port-reveal>
+              <header>
+                <div><h3>{role.title}</h3><p className="port-meta">{role.place}</p></div>
+                <span className={`port-badge ${index === 0 ? 'port-bright' : ''}`}>{role.date}</span>
+              </header>
+              <ul className="port-impact">{role.highlights.map(item => <li key={item}>{item}</li>)}</ul>
+              <PortChips items={role.stack} />
+            </article>
+          </li>)}
+        </ol>
+      </PortStation>
       <section id="query-certificates" className="query-stop query-certificate-station" data-query-stop="certificates" aria-labelledby="query-certificates-title">
         <div className="query-station-content">
           <h2 className="query-station-title" id="query-certificates-title">Certificates</h2>

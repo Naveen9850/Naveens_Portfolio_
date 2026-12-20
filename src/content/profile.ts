@@ -47,6 +47,29 @@ export const additionalExperience = [
   { title: 'Resource Head, Innovation Club', place: 'KKR & KSR Institute of Technology & Sciences', description: 'Organized Techie Brains and coordinated coding challenges and technical quizzes.' },
 ] as const;
 
+export const portfolioTimeline = [
+  {
+    ...experience[0],
+    highlights: ['Implemented and tested Solidity smart-contract features with Remix and MetaMask.', 'Maintained technical documentation for future releases.'],
+    stack: ['Solidity', 'Ethereum', 'DApps', 'Remix', 'MetaMask'],
+  },
+  {
+    ...experience[1],
+    highlights: ['Designed and tested prompts for AI models.', 'Iterated on the prompts to improve output accuracy and reliability.'],
+    stack: ['Prompt engineering', 'LLMs', 'Model evaluation'],
+  },
+  {
+    ...additionalExperience[0], date: 'Short-term internship',
+    highlights: [additionalExperience[0].description],
+    stack: ['AI tools', 'Applied AI'],
+  },
+  {
+    ...additionalExperience[1], date: 'During college',
+    highlights: ['Organized Techie Brains as Resource Head.', 'Coordinated coding challenges and technical quizzes during the college fest.'],
+    stack: ['Leadership', 'Event coordination', 'Technical teamwork'],
+  },
+] as const;
+
 type Credential = {
   title: string;
   issuer: string | null;
