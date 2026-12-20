@@ -15,7 +15,8 @@ const token = '#EBD5FF';
 const locations = [
   [-2.5, .025, 3.9], [-1.72, .025, .95], [1.22, .025, -1.23],
   [.72, .025, -3.9], [.20, .025, -6.5], [.13, .025, -9.0],
-  ...Array.from({ length: 12 }, (_, i) => [Math.sin(i * .93) * .36, .026, stationDepth(i)]),
+  ...Array.from({ length: 6 }, (_, i) => [Math.sin(i * .93) * .36, .026, stationDepth(i)]),
+  [0, .035, stationDepth(6) + .24],
 ];
 const path = new CatmullRomCurve3(locations.map(point => new Vector3(...point)));
 
@@ -152,7 +153,7 @@ function Cinematography({ frame, onReady, onFailure }: WorldProps) {
     lens.updateProjectionMatrix();
 
     if (beam.current) {
-      const point = journey >= 0 ? .185 + .815 * Math.min(1, journey / 11) : .008 + .176 * phase;
+      const point = journey >= 0 ? .29 + .71 * Math.min(1, journey / 6) : .008 + .282 * phase;
       path.getPointAt(point, beam.current.position);
       path.getTangentAt(point, tangent);
       beam.current.quaternion.setFromUnitVectors(forward, tangent);

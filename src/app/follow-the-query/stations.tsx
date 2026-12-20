@@ -141,16 +141,24 @@ export function Stations({ frame }: { frame: RefObject<OpeningFrame> }) {
           </mesh>)}
         </group>)}
       </group>
-      <group position={[-.25, 0, stationDepth(11)]}>
-        <mesh position={[0, .29, 0]}>
-          <boxGeometry args={[1.46, .58, .81]} /><meshStandardMaterial color={ink} metalness={.42} roughness={.38} />
+      <group position={[0, 0, stationDepth(6)]}>
+        <mesh position={[0, .78, -.22]}>
+          <boxGeometry args={[.29, 1.56, .42]} /><meshStandardMaterial color={ink} metalness={.48} roughness={.31} />
         </mesh>
-        <mesh position={[0, .61, 0]} rotation={[.15, 0, 0]}>
-          <boxGeometry args={[1.3, .12, .65]} /><meshStandardMaterial color={bone} metalness={.36} roughness={.39} />
+        <mesh position={[0, .72, .035]}>
+          <cylinderGeometry args={[.015, .015, 1.44, 12]} /><meshBasicMaterial color={tracer} toneMapped={false} />
         </mesh>
-        <mesh position={[0, .07, .407]}>
-          <boxGeometry args={[.13, .06, .018]} /><meshBasicMaterial color={tracer} />
-        </mesh>
+        <group position={[0, 1.65, 0]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[.79, .79, .45, 48]} />
+            <meshStandardMaterial color={violet} metalness={.55} roughness={.31} /></mesh>
+          <mesh position={[0, 0, .24]}><torusGeometry args={[.58, .04, 12, 48]} />
+            <meshStandardMaterial color={bone} emissive={tracer} emissiveIntensity={1.7} /></mesh>
+          <mesh position={[0, 0, .247]}><circleGeometry args={[.49, 48]} /><meshBasicMaterial color={ink} /></mesh>
+          {[-.18, .18].map(x => <mesh key={x} position={[x, .06, .25]}>
+            <planeGeometry args={[.075, .29]} /><meshBasicMaterial color={tracer} toneMapped={false} />
+          </mesh>)}
+          <pointLight position={[0, 0, .57]} color={tracer} intensity={10} distance={4.5} />
+        </group>
       </group>
     </>
   );

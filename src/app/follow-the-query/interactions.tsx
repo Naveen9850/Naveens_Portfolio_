@@ -1,7 +1,22 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowUpRight } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpRight, Copy } from 'lucide-react';
+
+export function CopyEmail({ email }: { email: string }) {
+  const [message, setMessage] = useState('');
+  return <>
+    <button type="button" className="query-copy-email" onClick={async () => {
+      try {
+        await navigator.clipboard.writeText(email);
+        setMessage('Email copied');
+      } catch {
+        setMessage('Select the email address to copy it.');
+      }
+    }}><Copy size={16} aria-hidden="true" /> Copy email</button>
+    <span className="query-copy-message" role="status">{message}</span>
+  </>;
+}
 
 const groups = [
   { label: 'AI/ML', skills: 'RAG, LangGraph, LangChain, PyTorch, QLoRA', proof: 'Legal RAG and PlantX', link: '#query-work' },

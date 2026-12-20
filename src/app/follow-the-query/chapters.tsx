@@ -1,6 +1,6 @@
 import { archive, projects } from '@/content/projects';
 import { additionalExperience, earlierEducation, experience, profile } from '@/content/profile';
-import { Skills } from './interactions';
+import { CopyEmail, Skills } from './interactions';
 import { ProjectGallery } from './project-gallery';
 import { CertificateWall } from './certificate-wall';
 
@@ -84,10 +84,10 @@ export function Chapters() {
           <CertificateWall />
         </div>
       </section>
-      <section id="query-contact" className="query-stop" data-query-stop="contact" aria-labelledby="query-contact-title">
-        <div className="query-caption">
-          <h2 id="query-contact-title">Contact</h2>
-          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+      <section id="query-contact" className="query-stop query-contact-station" data-query-stop="contact" aria-labelledby="query-contact-title">
+        <div className="query-station-content">
+          <h2 id="query-contact-title" className="query-station-title">Let’s connect</h2>
+          <div className="query-email-line"><a href={`mailto:${profile.email}`}>{profile.email}</a><CopyEmail email={profile.email} /></div>
           <div className="query-contact-links">
             <a href={profile.github}>GitHub</a><a href={profile.linkedin}>LinkedIn</a><a href={profile.resume} download>Résumé</a>
           </div>

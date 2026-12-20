@@ -114,3 +114,15 @@
   .query-plaque summary { min-height: 0; grid-template-columns: 2rem 1fr; align-items: center; padding: .95rem; }
   .query-plaque summary svg { grid-row: span 2; }
 }
+
+
+.query-contact-station { justify-content: center; text-align: center; align-items: flex-end; }
+.query-contact-station .query-station-content { max-width: 58rem; }
+.query-email-line { display: flex; align-items: center; justify-content: center; gap: .75rem 1.2rem; flex-wrap: wrap; }
+.query-email-line > a { color: var(--query-trace); font-size: clamp(1.18rem, 4vw, 3rem); line-height: 1.1;
+  font-weight: 620; letter-spacing: -.05em; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: .18em; }
+.query-copy-email { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .45rem .7rem;
+  border: 1px solid var(--station-line); background: #241b35; }
+.query-copy-message { flex-basis: 100%; min-height: 1.3rem; font-size: .84rem; color: var(--station-muted); }
+.query-contact-station .query-contact-links { justify-content: center; flex-wrap: wrap; gap: .15rem 1.3rem; }
+.query-contact-station .query-contact-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .26em; }
