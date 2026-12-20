@@ -142,7 +142,8 @@ export function Opening({ children, chapters }: { children: ReactNode; chapters:
           const start = range.getBoundingClientRect().top;
           offsets = stops.map((stop, index) => {
             if (!stop) return 0;
-            const top = Math.floor(stop.getBoundingClientRect().top - start);
+            const headerOffset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+            const top = Math.floor(stop.getBoundingClientRect().top - start - headerOffset);
             return index === stops.length - 1 ? Math.min(top, self.end - self.start) : top;
           });
           move(self.scroll() - self.start);

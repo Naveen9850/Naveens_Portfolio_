@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowUpRight, BrainCircuit, Boxes, Cloud, Code2, Copy, Network, Users } from 'lucide-react';
+import { ArrowDownToLine, ArrowUp, ArrowUpRight, BrainCircuit, Boxes, Cloud, Code2, Copy, Menu, Network, Users } from 'lucide-react';
 import { portfolioSkillGroups } from '@/content/profile';
 
 export function CopyEmail({ email }: { email: string }) {
@@ -42,9 +42,14 @@ export function QueryNavigation({ links, resume }: { links: readonly (readonly [
     let pending = 0;
     const update = () => {
       pending = 0;
-      const marker = (header.current?.offsetHeight ?? 60) + 36;
+      const nav = header.current;
+      const marker = Math.max((nav?.offsetHeight ?? 60) + 36, innerHeight * .4);
       const section = sections.findLast(node => node && node.getBoundingClientRect().top <= marker);
       setActive(section?.id ?? links[0][0]);
+      if (nav) {
+        nav.dataset.portScrolled = String(scrollY > 50);
+        nav.dataset.portPast = String(scrollY > 400);
+      }
       if (page) {
         const distance = page.offsetHeight - window.innerHeight;
         header.current?.style.setProperty('--query-page-progress', String(distance > 0 ? Math.min(1, scrollY / distance) : 0));
@@ -69,7 +74,9 @@ export function QueryNavigation({ links, resume }: { links: readonly (readonly [
       <a className="query-monogram" href="#query-top" aria-label="NM. Back to top">NM<span>.</span></a>
       <span className="query-nav-current">{current}</span>
       <div className="query-nav-actions">
-        <a className="query-nav-work" href="#query-work" aria-current={active === 'query-work' ? 'location' : undefined}>Projects</a>
+        <nav className="port-desktop-nav" aria-label="Portfolio sections">
+          {links.slice(1).map(([id, title]) => <a href={`#${id}`} key={id} aria-current={active === id ? 'location' : undefined}>{title}</a>)}
+        </nav>
         <details className="query-mobile-menu" ref={menu}
           onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}
           onKeyDown={event => {
@@ -77,7 +84,7 @@ export function QueryNavigation({ links, resume }: { links: readonly (readonly [
             event.currentTarget.open = false;
             event.currentTarget.querySelector('summary')?.focus();
           }}>
-          <summary>Sections</summary>
+          <summary><Menu size={17} aria-hidden="true" /><span>Sections</span></summary>
           <nav aria-label="Portfolio sections">
             {links.map(([id, title]) => (
               <a href={`#${id}`} key={id} aria-current={active === id ? 'location' : undefined}
@@ -88,6 +95,7 @@ export function QueryNavigation({ links, resume }: { links: readonly (readonly [
         <a className="query-nav-resume" href={resume} download>Résumé <ArrowDownToLine size={15} aria-hidden="true" /></a>
       </div>
       <span className="query-page-progress" aria-hidden="true" />
+      <a className="query-scroll-top" href="#query-top" aria-label="Scroll to top"><ArrowUp size={20} aria-hidden="true" /></a>
     </header>
   );
 }

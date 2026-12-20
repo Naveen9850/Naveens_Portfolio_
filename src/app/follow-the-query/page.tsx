@@ -4,8 +4,11 @@ import { profile } from '@/content/profile';
 import { Opening } from './opening';
 import { chapterLinks, Chapters } from './chapters';
 import { QueryNavigation } from './interactions';
+import '@fontsource-variable/outfit';
+import '@fontsource-variable/jetbrains-mono';
 import './query.css';
 import './redesign.css';
+import './port.css';
 
 export const metadata: Metadata = {
   title: 'Follow the Query',

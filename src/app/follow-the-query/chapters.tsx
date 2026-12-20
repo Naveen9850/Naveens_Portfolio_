@@ -4,6 +4,8 @@ import { additionalExperience, earlierEducation, experience, profile } from '@/c
 import { CopyEmail, Skills } from './interactions';
 import { ProjectGallery } from './project-gallery';
 import { CertificateWall } from './certificate-wall';
+import { PortMotion } from './port-motion';
+import { PortFooter } from './port-footer';
 
 export const chapterLinks = [
   ['query-top', 'Hero'], ['query-about', 'Who Am I'], ['query-academic', 'Academic Journey'],
@@ -21,6 +23,7 @@ const study = [
 export function Chapters() {
   return (
     <div className="query-chapters">
+      <PortMotion />
       <div className="query-hero-distance" aria-hidden="true" />
       <section id="query-about" className="query-stop query-about" data-query-stop="about" aria-labelledby="query-about-title">
         <div className="query-station-content">
@@ -102,6 +105,7 @@ export function Chapters() {
           </div>
         </div>
       </section>
+      <PortFooter />
     </div>
   );
 }
