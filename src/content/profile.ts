@@ -47,11 +47,21 @@ export const additionalExperience = [
   { title: 'Resource Head, Innovation Club', place: 'KKR & KSR Institute of Technology & Sciences', description: 'Organized Techie Brains and coordinated coding challenges and technical quizzes.' },
 ] as const;
 
-export const credentials = [
-  { title: 'Programming in Java', issuer: 'NPTEL', description: 'Object-oriented programming, exception handling, and multithreading.' },
-  { title: 'Chatbot Development', issuer: null, description: 'Conversational flows, natural language processing, and messaging integration.' },
-  { title: 'Cybersecurity Fundamentals', issuer: null, description: 'Threat identification, phishing awareness, and foundational security operations.' },
-] as const;
+type Credential = {
+  title: string;
+  issuer: string | null;
+  description: string;
+  category: string;
+  year?: string;
+  url?: string;
+  image?: { src: string; width: number; height: number };
+};
+
+export const credentials: readonly Credential[] = [
+  { title: 'Programming in Java', issuer: 'NPTEL', category: 'Programming', description: 'Object-oriented programming, exception handling, and multithreading.' },
+  { title: 'Chatbot Development', issuer: null, category: 'Conversational AI', description: 'Conversational flows, natural language processing, and messaging integration.' },
+  { title: 'Cybersecurity Fundamentals', issuer: null, category: 'Security', description: 'Threat identification, phishing awareness, and foundational security operations.' },
+];
 
 export const process = [
   { title: 'Frame the problem', detail: 'Define the user, the behavior they need, and the evidence that will show whether the solution works.' },

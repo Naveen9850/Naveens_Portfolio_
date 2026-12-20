@@ -1,7 +1,8 @@
 import { archive, projects } from '@/content/projects';
-import { additionalExperience, credentials, earlierEducation, experience, profile } from '@/content/profile';
+import { additionalExperience, earlierEducation, experience, profile } from '@/content/profile';
 import { Skills } from './interactions';
 import { ProjectGallery } from './project-gallery';
+import { CertificateWall } from './certificate-wall';
 
 export const chapterLinks = [
   ['query-top', 'Hero'], ['query-about', 'Who Am I'], ['query-academic', 'Academic Journey'],
@@ -77,12 +78,10 @@ export function Chapters() {
           </ol>
         </div>
       </section>
-      <section id="query-certificates" className="query-stop" data-query-stop="certificates" aria-labelledby="query-certificates-title">
-        <div className="query-caption">
-          <h2 id="query-certificates-title">Certificates</h2>
-          <ul className="query-document-list">
-            {credentials.map(item => <li key={item.title}>{item.title}{item.issuer && <span>{item.issuer}</span>}</li>)}
-          </ul>
+      <section id="query-certificates" className="query-stop query-certificate-station" data-query-stop="certificates" aria-labelledby="query-certificates-title">
+        <div className="query-station-content">
+          <h2 className="query-station-title" id="query-certificates-title">Certificates</h2>
+          <CertificateWall />
         </div>
       </section>
       <section id="query-contact" className="query-stop" data-query-stop="contact" aria-labelledby="query-contact-title">

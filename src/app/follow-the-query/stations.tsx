@@ -128,12 +128,18 @@ export function Stations({ frame }: { frame: RefObject<OpeningFrame> }) {
           </mesh>
         </group>)}
       </group>
-      <group position={[.54, .54, stationDepth(10)]} rotation={[0, -.23, 0]}>
-        {[0, 1, 2].map(index => (
-          <mesh key={index} position={[index * .17, index * .13, -index * .21]} rotation={[.28, 0, 0]}>
-            <boxGeometry args={[1.45, .61, .09]} /><meshStandardMaterial color={index === 0 ? bone : violet} roughness={.68} />
-          </mesh>
-        ))}
+      <group position={[.22, 1.75, stationDepth(5)]} rotation={[0, -.14, 0]}>
+        <mesh position={[0, .12, -.23]}>
+          <boxGeometry args={[5.18, 2.5, .24]} /><meshStandardMaterial color={ink} roughness={.44} metalness={.24} />
+        </mesh>
+        {[-1.55, 0, 1.55].map(x => <group key={x} position={[x, .2, 0]}>
+          <mesh><boxGeometry args={[1.32, 1.64, .22]} /><meshStandardMaterial color={violet} roughness={.36} metalness={.48} /></mesh>
+          <mesh position={[0, 0, .12]}><boxGeometry args={[1.11, 1.42, .05]} /><meshStandardMaterial color={bone} roughness={.55} /></mesh>
+          <mesh position={[0, .22, .155]}><ringGeometry args={[.2, .245, 32]} /><meshBasicMaterial color={ink} /></mesh>
+          {[-.18, -.34, -.47].map(y => <mesh key={y} position={[0, y, .155]}>
+            <planeGeometry args={[.7, .025]} /><meshBasicMaterial color={violet} />
+          </mesh>)}
+        </group>)}
       </group>
       <group position={[-.25, 0, stationDepth(11)]}>
         <mesh position={[0, .29, 0]}>

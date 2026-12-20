@@ -88,3 +88,29 @@
 .query-role-timeline summary span, .query-role-timeline details ul { color: var(--station-muted); font-size: .86rem; }
 .query-role-timeline .query-role-date { font-size: .76rem; font-weight: 620; color: var(--query-trace); }
 .query-role-timeline details ul { margin: .45rem 0 .65rem; padding-left: 1rem; max-width: 48ch; }
+
+
+.query-certificate-station { justify-content: center; }
+.query-certificate-filters { display: flex; flex-wrap: wrap; gap: .35rem .6rem; margin-bottom: .9rem; }
+.query-certificate-filters button { min-height: 44px; padding: .3rem .7rem; border: 1px solid var(--station-line); color: var(--station-muted); }
+.query-certificate-filters button[aria-pressed='true'] { background: var(--query-bone); color: var(--station-dark); }
+.query-certificate-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 1rem; list-style: none; margin: 0; }
+.query-plaque { background: linear-gradient(135deg,#504065 0%,#291e3b 64%); border: 1px solid #957bb1;
+  box-shadow: inset 0 0 0 .25rem #372947, .19rem .33rem 0 #130d1f; min-width: 0; }
+.query-plaque summary { color: var(--query-bone); list-style: none; display: grid; gap: .42rem; cursor: pointer;
+  align-content: start; min-height: 9.4rem; padding: 1.15rem; }
+.query-plaque summary::-webkit-details-marker { display: none; }
+.query-plaque summary svg { color: var(--query-trace); margin-bottom: .3rem; }
+.query-plaque summary strong { font-size: clamp(1.12rem, 2vw, 1.55rem); letter-spacing: -.035em; line-height: 1.1; }
+.query-plaque :is(summary span, p, small) { font-size: .84rem; color: var(--station-muted); }
+.query-plaque :is(p, small, button) { display: block; margin: 0 1.15rem .7rem; }
+.query-plaque button { min-height: 44px; text-decoration: underline; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .query-plaque { transition: transform .2s ease-out; }
+  .query-plaque:hover { transform: perspective(44rem) rotateX(3deg) rotateY(-4deg) translateY(-2px); }
+}
+@media (max-width: 640px) {
+  .query-certificate-wall { grid-template-columns: 1fr; gap: .6rem; }
+  .query-plaque summary { min-height: 0; grid-template-columns: 2rem 1fr; align-items: center; padding: .95rem; }
+  .query-plaque summary svg { grid-row: span 2; }
+}
