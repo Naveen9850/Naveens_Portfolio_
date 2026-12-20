@@ -80,7 +80,7 @@ for (const viewport of [sizes[0], sizes[3]]) {
       const scripts = '**/_next/static/**/*.js';
       await page.route(scripts, async route => { await release; await route.continue(); });
       try {
-        await page.goto(route, { waitUntil: 'commit' });
+        await page.goto('/', { waitUntil: 'commit' });
         await page.waitForFunction(() => Reflect.get(window, 'heroFrames')?.includes('empty'));
         if (process.env.QUERY_ENTRANCE_CAPTURE) await page.screenshot({ path: testInfo.outputPath('fresh-empty.png') });
         await page.waitForTimeout(2400);

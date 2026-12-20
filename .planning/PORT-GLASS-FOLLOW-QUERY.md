@@ -32,3 +32,5 @@ Contact releases its pin into the footer after the reading portion. The final ca
 ## Hero entrance restoration
 
 The original Field Studio checkpoint provided the `power4.out` easing and the name, portrait, then controls sequence. The desktop fallback introduced in `9e77866` painted the chapter backdrop over the sticky hero until WebGL started loading. The hero now stays above that backdrop during the entrance. React development effect replay and slower hydration could also invalidate the previous first-paint marker, and `#query-top` was treated as a chapter deep link. The entrance now uses a single GSAP timeline with mount-local completion and no dependency on WebGL loading. Chapter links and reduced-motion visits show their settled content immediately.
+
+The portfolio with the portrait hero is served at `/` and retains the original `/follow-the-query` link. The sculpture homepage is archived at `/classic`. Case-study navigation returns to the projects section on the portrait homepage.

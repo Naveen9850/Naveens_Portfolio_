@@ -1,6 +1,6 @@
 # Beyond the Interface
 
-The portfolio of Naveen Mustipalli, AI & Full Stack Engineer. Next.js App Router, React, TypeScript, Tailwind, Three.js, React Three Fiber, Drei, GSAP ScrollTrigger, Motion and Lucide.
+The portfolio of Naveen Mustipalli, AI & Full Stack Engineer. The portrait-led 3D portfolio is the homepage at `/`. The earlier sculpture portfolio lives at `/classic`. Built with Next.js App Router, React, TypeScript, Tailwind, Three.js, React Three Fiber, Drei, GSAP ScrollTrigger, Motion and Lucide.
 
 ## Local development
 
@@ -23,7 +23,7 @@ npm.cmd run start -- --port 3100
 
 `npm test` can start the production server if needed. Browser tests default to Microsoft Edge. To use an installed Chrome channel, set `PLAYWRIGHT_CHANNEL=chrome` in the process environment.
 
-With the production server running, use `node scripts/capture.mjs` for the four viewports and `npm.cmd run audit` for local Lighthouse reports. The audit defaults to Chrome when installed and falls back to Edge. Set `CHROME_PATH` to select the executable explicitly.
+With the production server running, use `node scripts/capture.mjs` to capture the classic portfolio at four viewport sizes and `npm.cmd run audit` for local Lighthouse reports. The audit defaults to Chrome when installed and falls back to Edge. Set `CHROME_PATH` to select the executable explicitly.
 
 ## Project organization
 

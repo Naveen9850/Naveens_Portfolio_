@@ -3,10 +3,10 @@ import AxeBuilder from '@axe-core/playwright';
 
 const slugs = ['legal-rag', 'evently', 'plantx', 'kvolt', 'payments', 'llm-fine-tuning'];
 
-test('homepage, contact, archive and keyboard architecture explorer', async ({ page }) => {
+test('classic portfolio, contact, archive and keyboard architecture explorer', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/classic');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('intelligent');
   await expect(page.getByRole('link', { name: 'Explore my work' })).toHaveAttribute('href', '#work');
   await page.getByRole('link', { name: 'Explore my work' }).click();
@@ -24,7 +24,7 @@ test('homepage, contact, archive and keyboard architecture explorer', async ({ p
 
 test('mobile menu, reduced-motion poster and layout', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/classic');
   await expect(page.locator('.hero-art')).toHaveAttribute('data-render', 'poster');
   await expect(page.locator('canvas')).toHaveCount(0);
   await page.getByRole('button', { name: 'Open navigation' }).click();
@@ -75,7 +75,7 @@ test.describe('progressive enhancement', () => {
   test.use({ javaScriptEnabled: false });
 
   test('core content, route navigation, résumé and email are available without JavaScript', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/classic');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('intelligent');
     await expect(page.getByRole('link', { name: 'Résumé', exact: true }).first()).toHaveAttribute('href', '/naveen-mustipalli-resume.pdf');
     await page.getByRole('link', { name: 'Read case study' }).first().click();
@@ -85,7 +85,7 @@ test.describe('progressive enhancement', () => {
   });
 });
 
-for (const path of ['/', ...slugs.map((slug) => `/work/${slug}`)]) {
+for (const path of ['/', '/classic', ...slugs.map((slug) => `/work/${slug}`)]) {
   test(`WCAG A/AA automated checks for ${path}`, async ({ page }) => {
     await page.goto(path);
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
