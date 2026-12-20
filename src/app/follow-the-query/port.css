@@ -291,3 +291,18 @@ html:has(.query-page) { scroll-padding-top: 3.65rem; }
   .port-about-grid { grid-template-columns: 1fr; }
   .port-avatar { width: min(68%, 12.5rem); }
 }
+.port-academic { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 4vw, 3rem); }
+.port-academic > li { --port-lift: 4px; display: grid; justify-items: start; align-content: start; gap: .55rem; }
+.port-academic .port-icon { margin-bottom: .2rem; }
+.port-academic > li:not(:last-child)::after {
+  position: absolute; content: '→'; display: grid; place-content: center; color: var(--port-lavender); right: calc(-1 * clamp(1rem, 4vw, 3rem));
+  top: 50%; width: clamp(1rem, 4vw, 3rem); line-height: 1; background: linear-gradient(90deg,#9f78d8, #dfc7ff) center / 100% 1px no-repeat;
+  pointer-events: none;
+}
+@media (max-width: 850px) {
+  .port-academic { grid-template-columns: minmax(0, 1fr); gap: 1.45rem; }
+  .port-academic > li:not(:last-child)::after {
+    content: '↓'; top: 100%; right: 50%; height: 1.45rem; width: 1rem;
+    background: linear-gradient(#9f78d8,#dfc7ff) center / 1px 100% no-repeat;
+  }
+}

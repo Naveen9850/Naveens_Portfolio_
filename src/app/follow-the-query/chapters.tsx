@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Github, Layers3, Linkedin, Mail, Phone } from 'lucide-react';
+import { BookOpen, Github, GraduationCap, Layers3, Linkedin, Mail, Phone, School } from 'lucide-react';
 import { archive, earlierPortfolioProjects, projects } from '@/content/projects';
 import { degree, earlierEducation, portfolioAbout, portfolioTimeline, profile } from '@/content/profile';
 import { CopyEmail, Skills } from './interactions';
@@ -21,8 +21,9 @@ const exhibited = projects.filter(project => ['legal-rag', 'evently', 'plantx'].
 const queryProjects = [...exhibited, ...projects.filter(project => ['nemo-ai', 'llm-fine-tuning', 'payments'].includes(project.slug))];
 const [puc, ssc] = earlierEducation;
 const study = [
-  { ...ssc, label: 'SSC' }, { ...puc, label: 'PUC' },
-  { title: 'B.Tech in Computer Science & Engineering', label: 'B.Tech', institution: 'KKR & KSR Institute of Technology & Sciences', date: '2022–2026', result: '8.71 CGPA' },
+  { ...degree, Icon: GraduationCap },
+  { ...puc, Icon: BookOpen },
+  { ...ssc, Icon: School },
 ];
 const contactLinks = [
   { title: 'Email', href: `mailto:${profile.email}`, value: profile.email, Icon: Mail },
@@ -60,20 +61,18 @@ export function Chapters() {
           </article>
         </div>
       </PortStation>
-      <section id="query-academic" className="query-stop query-academic-station" data-query-stop="study" aria-labelledby="query-academic-title">
-        <div className="query-station-content">
-          <h2 id="query-academic-title" className="query-station-kicker">Academic Journey</h2>
-          <ol className="query-study-path" aria-label="Education milestones">
-            {study.map(item => <li key={item.label}>
-              <span>{item.date}</span><strong>{item.label}</strong>
-              <span>{item.institution}</span>
-              {item.label !== 'B.Tech' && <span>{item.result}</span>}
-            </li>)}
-          </ol>
-          <h3 className="query-station-title">B.Tech <span>{study[2].result}</span></h3>
-          <p>Computer Science &amp; Engineering, Artificial Intelligence &amp; Machine Learning</p>
-        </div>
-      </section>
+      <PortStation id="query-academic" stop="study" eyebrow="Education" title="Academic Journey">
+        <ol className="port-academic" aria-label="Education milestones">
+          {study.map(({ Icon, ...item }) => <li key={item.title} className="port-glass" data-port-reveal>
+            <span className="port-icon"><Icon size={25} aria-hidden="true" /></span>
+            <span className="port-meta">{item.date}</span>
+            <h3>{item.title}</h3>
+            <p>{item.institution}</p>
+            {'focus' in item && <p>{item.focus}</p>}
+            <span className="port-badge port-bright">{item.result}</span>
+          </li>)}
+        </ol>
+      </PortStation>
       <PortStation id="query-skills" stop="skills" eyebrow="Arsenal & expertise" title="Technical Skills" className="port-tinted">
         <Skills />
       </PortStation>
