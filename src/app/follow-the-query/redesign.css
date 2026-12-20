@@ -151,3 +151,12 @@
 .query-study-path li span { color: var(--station-muted); font-size: clamp(.71rem, 1.4vw, .88rem); }
 .query-academic-station .query-station-title span { color: var(--query-trace); }
 .query-academic-station p { color: var(--station-muted); max-width: 55ch; }
+
+
+html:has(.query-page) { scroll-padding-top: 0; }
+.query-stop { scroll-margin-top: 0; padding-top: max(5.6rem, 9svh); }
+.query-about { align-items: center; }
+.query-about .query-station-content { max-width: 32rem; }
+.query-about p { color: var(--station-muted); max-width: 46ch; }
+.query-about .query-proof-chips { margin-block: 1.05rem; }
+.query-proof-chips li { color: var(--query-bone); background: #332645; }

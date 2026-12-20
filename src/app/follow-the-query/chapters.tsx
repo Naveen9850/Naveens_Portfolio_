@@ -22,9 +22,16 @@ export function Chapters() {
     <div className="query-chapters">
       <div className="query-hero-distance" aria-hidden="true" />
       <section id="query-about" className="query-stop query-about" data-query-stop="about" aria-labelledby="query-about-title">
-        <div className="query-caption">
-          <h2 id="query-about-title">Who Am I</h2>
-          <p>I’m a 2026 computer science graduate building full-stack applications, AI agents and reliable backend services.</p>
+        <div className="query-station-content">
+          <h2 id="query-about-title" className="query-station-title">Who Am I</h2>
+          <p>{profile.summary}</p>
+          <ul className="query-proof-chips query-chips" aria-label="Profile at a glance">
+            <li>2026 CS graduate</li>
+            <li>3 internships</li>
+            <li>{exhibited.length} featured projects</li>
+            <li>AI &amp; full-stack engineering</li>
+          </ul>
+          <p>I’m looking for full-time AI or full-stack roles and freelance AI work.</p>
         </div>
       </section>
       <section id="query-academic" className="query-stop query-academic-station" data-query-stop="study" aria-labelledby="query-academic-title">

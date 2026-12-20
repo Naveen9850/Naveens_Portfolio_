@@ -157,6 +157,18 @@ export function Stations({ frame }: { frame: RefObject<OpeningFrame> }) {
   }, [frame]);
   return (
     <>
+      <group position={[1.55, 0, stationDepth(0)]} rotation={[0, -.32, 0]}>
+        <mesh position={[0, .09, 0]}><boxGeometry args={[1.78, .18, 1.08]} />
+          <meshStandardMaterial color={ink} metalness={.53} roughness={.35} /></mesh>
+        {[-.55, .55].map(x => <mesh key={x} position={[x, 1.44, 0]} rotation={[0, 0, x * -.13]}>
+          <boxGeometry args={[.37, 2.53, .53]} /><meshStandardMaterial color={violet} metalness={.44} roughness={.3} />
+        </mesh>)}
+        <group position={[0, 1.48, .16]} rotation={[0, .18, Math.PI / 4]}>
+          <mesh><boxGeometry args={[.63, .63, .63]} /><meshStandardMaterial color={bone} metalness={.18} roughness={.34} /></mesh>
+          <mesh position={[0, 0, .33]}><planeGeometry args={[.46, .46]} /><meshStandardMaterial color={violet} emissive={tracer} emissiveIntensity={.67} /></mesh>
+        </group>
+        <pointLight position={[0, 1.47, .68]} color={tracer} intensity={5} distance={2.8} />
+      </group>
       {[.56, .86, 1.24].map((height, index) => <Milestone key={height} index={index} height={height} />)}
       <SkillSystem />
       {projectTextures && screens.map((image, index) => <Surface key={image} index={index} image={image} />)}
