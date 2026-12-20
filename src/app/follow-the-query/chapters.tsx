@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import Image from 'next/image';
-import { BookOpen, Github, GraduationCap, Layers3, Linkedin, Mail, Phone, School } from 'lucide-react';
+import { BookOpen, Github, GraduationCap, Linkedin, Mail, Phone, School } from 'lucide-react';
 import { archive, earlierPortfolioProjects, projects } from '@/content/projects';
 import { degree, earlierEducation, portfolioAbout, portfolioTimeline, profile } from '@/content/profile';
 import { CopyEmail, Skills } from './interactions';
@@ -40,15 +39,7 @@ export function Chapters() {
       <div className="query-hero-distance" aria-hidden="true" />
       <PortTickers />
       <PortStation id="query-about" stop="about" eyebrow="Behind the code" title="Who Am I">
-        <div className="port-about-grid">
-          <figure className="port-avatar-card port-glass" data-port-reveal>
-            <div className="port-avatar">
-              <Image src="/media/portfolio-avatar.webp" width={406} height={900} alt="Portrait of Naveen Mustipalli"
-                sizes="(max-width: 760px) 200px, 260px" />
-            </div>
-            <figcaption className="port-badge port-bright"><Layers3 size={16} aria-hidden="true" /> AI/ML Engineer</figcaption>
-          </figure>
-          <article className="port-intro port-glass" data-port-reveal>
+          <article className="port-intro port-glass">
             <h3 className="port-gradient-text">{profile.name}</h3>
             <p>I’m a 2026 computer science graduate who builds <strong>LLM-powered agents and retrieval systems</strong>, from the FastAPI backend and vector search to the React interface.</p>
             <p>I’ve fine-tuned open-source models with QLoRA and evaluated prompts for accuracy and reliability. I’m looking for full-time AI or full-stack roles and freelance AI work.</p>
@@ -61,11 +52,10 @@ export function Chapters() {
             <PortChips items={portfolioAbout.specialties} />
             <p className="port-spoken-languages">{portfolioAbout.spokenLanguages.join(' · ')}</p>
           </article>
-        </div>
       </PortStation>
       <PortStation id="query-academic" stop="study" eyebrow="Education" title="Academic Journey">
         <ol className="port-academic" aria-label="Education milestones">
-          {study.map(({ Icon, ...item }) => <li key={item.title} className="port-glass" data-port-reveal>
+          {study.map(({ Icon, ...item }) => <li key={item.title} className="port-glass">
             <span className="port-icon"><Icon size={25} aria-hidden="true" /></span>
             <span className="port-meta">{item.date}</span>
             <h3>{item.title}</h3>
@@ -80,7 +70,7 @@ export function Chapters() {
       </PortStation>
       <PortStation id="query-work" stop="projects" eyebrow="Featured works" title="Projects" className="port-projects">
           <ProjectGallery projects={queryProjects} />
-          <details className="query-all-projects port-archive port-glass" data-port-reveal>
+          <details className="query-all-projects port-archive port-glass">
             <summary>View all projects</summary>
             <ul>
               {queryProjects.map(project => <li key={project.slug}><Link prefetch={false} href={`/work/${project.slug}`}>{project.title}</Link></li>)}
@@ -95,7 +85,7 @@ export function Chapters() {
         <ol className="port-experience">
           {portfolioTimeline.map((role, index) => <li key={role.title} className="port-timeline-item">
             <i className={index === 0 ? 'port-recent-node' : undefined} aria-hidden="true" />
-            <article className="port-glass" data-port-reveal>
+            <article className="port-glass">
               <header>
                 <div><h3>{role.title}</h3><p className="port-meta">{role.place}</p></div>
                 <span className={`port-badge ${index === 0 ? 'port-bright' : ''}`}>{role.date}</span>
@@ -108,14 +98,14 @@ export function Chapters() {
       </PortStation>
       <PortStation id="query-certificates" stop="certificates" eyebrow="Learning record" title="Certificates">
         <CertificateWall />
-        <p className="port-certificate-note" data-port-reveal>Certified participant in AI-Quest, a national technical symposium.</p>
+        <p className="port-certificate-note">Certified participant in AI-Quest, a national technical symposium.</p>
       </PortStation>
       <PortStation id="query-contact" stop="contact" eyebrow="Get in touch" title="Let’s connect" className="port-tinted">
         <div className="port-contact-grid">
           <div className="port-contact-details">
-            <p data-port-reveal>I’m open to full-time AI and full-stack roles, freelance AI work, and project collaborations.</p>
+            <p>I’m open to full-time AI and full-stack roles, freelance AI work, and project collaborations.</p>
             <div className="port-contact-links">
-              {contactLinks.map(({ title, href, value, Icon }) => <a className="port-glass" data-port-reveal href={href} key={title}>
+              {contactLinks.map(({ title, href, value, Icon }) => <a className="port-glass" href={href} key={title}>
                 <span className="port-icon"><Icon size={20} aria-hidden="true" /></span>
                 <span><span className="port-meta">{title}</span><strong>{value}</strong></span>
               </a>)}

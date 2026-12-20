@@ -40,12 +40,15 @@ export function QueryNavigation({ links, resume }: { links: readonly (readonly [
   useEffect(() => {
     const sections = links.map(([id]) => document.getElementById(id));
     const page = sections[0];
+    const chapters = page?.querySelector('.query-chapters');
     let pending = 0;
     const update = () => {
       pending = 0;
       const nav = header.current;
       const marker = Math.max((nav?.offsetHeight ?? 60) + 36, innerHeight * .4);
-      const section = sections.findLast(node => node && node.getBoundingClientRect().top <= marker);
+      const section = chapters?.hasAttribute('data-port-cinema')
+        ? sections.findLast(node => node?.dataset.portPhase && node.dataset.portPhase !== 'before')
+        : sections.findLast(node => node && node.getBoundingClientRect().top <= marker);
       setActive(section?.id ?? links[0][0]);
       if (nav) {
         nav.dataset.portScrolled = String(scrollY > 50);
@@ -118,7 +121,7 @@ export function Skills() {
     {portfolioSkillGroups.map((group, index) => {
       const Icon = skillIcons[index];
       const label = skillLabels[index];
-      return <article className="port-glass port-skill-card" key={group.id} data-port-reveal data-port-tilt
+      return <article className="port-glass port-skill-card" key={group.id} data-port-tilt
         data-selected={selected === index ? 'true' : undefined}>
         <header>
           <span className="port-icon"><Icon size={23} aria-hidden="true" /></span>

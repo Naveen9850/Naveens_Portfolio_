@@ -10,11 +10,12 @@ const World = dynamic(() => import('./world'), { ssr: false });
 export const queryFrameEvent = 'query:frame';
 const prepareEntrance = `(() => {
   const opening = document.currentScript?.parentElement;
-  if (!opening || location.hash || scrollY > 16 || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  if (!opening || (location.hash && location.hash !== '#query-top') || scrollY > 16
+    || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
   opening.dataset.entrance = 'pending';
   setTimeout(() => {
-    if (opening.dataset.entrance === 'pending') opening.dataset.entrance = 'complete';
-  }, 2300);
+    if (opening.dataset.entrance === 'pending') delete opening.dataset.entrance;
+  }, 8000);
 })();`;
 
 export type OpeningFrame = { progress: number; journey: number; pointerX: number; pointerY: number };
@@ -39,15 +40,61 @@ class WorldBoundary extends Component<{ children: ReactNode; onFailure: () => vo
 export function Opening({ children, chapters }: { children: ReactNode; chapters: ReactNode }) {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const entranceFinished = useRef(false);
   const frame = useRef<OpeningFrame>({ progress: 0, journey: -1, pointerX: 0, pointerY: 0 });
   const [mode, setMode] = useState<'still' | 'loading' | 'live'>('still');
 
   useLayoutEffect(() => {
     const range = track.current;
     const viewport = stage.current;
-    if (!range || !viewport) return;
+    const page = range?.closest('.query-page');
+    if (!range || !viewport || !page) return;
     gsap.registerPlugin(ScrollTrigger);
     const context = gsap.matchMedia();
+    let finishEntrance: (() => void) | undefined;
+
+    const markEntranceComplete = () => {
+      entranceFinished.current = true;
+      range.dataset.entrance = 'complete';
+      finishEntrance = undefined;
+    };
+
+    context.add('(prefers-reduced-motion: no-preference)', () => {
+      if (entranceFinished.current || scrollY > 16 || (location.hash && location.hash !== '#query-top')) {
+        markEntranceComplete();
+        return;
+      }
+
+      const firstName = viewport.querySelector('.query-name-given b');
+      const lastName = viewport.querySelector('.query-name-family b');
+      const portrait = viewport.querySelector('.query-portrait img');
+      const copy = viewport.querySelectorAll('.query-role, .query-actions');
+      const chrome = [page.querySelector('.query-nav'), viewport.querySelector('.query-travel')];
+
+      const entrance = gsap.timeline({
+        paused: true,
+        defaults: { ease: 'power4.out' },
+        onComplete: markEntranceComplete,
+      });
+      entrance.fromTo(firstName, { x: -innerWidth }, { x: 0, duration: .82, clearProps: 'transform' }, 0)
+        .fromTo(lastName, { x: innerWidth }, { x: 0, duration: .82, clearProps: 'transform' }, .18)
+        .fromTo(portrait, { y: window.innerHeight }, { y: 0, duration: 1.03, clearProps: 'transform' }, 1.04)
+        .fromTo(copy, { opacity: 0, y: 9 }, { opacity: 1, y: 0, duration: .48, clearProps: 'opacity,transform' }, 2.07)
+        .fromTo(chrome, { opacity: 0 }, { opacity: 1, duration: .48, clearProps: 'opacity' }, 2.07);
+
+      finishEntrance = () => { entrance.progress(1); };
+      const revealOnFocus = () => finishEntrance?.();
+      page.addEventListener('focusin', revealOnFocus);
+      entrance.play();
+      range.dataset.entrance = 'playing';
+
+      return () => {
+        page.removeEventListener('focusin', revealOnFocus);
+        finishEntrance = undefined;
+        // A Strict Mode cleanup can run before the first animation frame.
+        if (!entranceFinished.current) delete range.dataset.entrance;
+      };
+    });
 
     context.add({ motion: '(prefers-reduced-motion: no-preference)', wide: '(min-width: 641px)' }, ({ conditions }) => {
       if (!conditions?.motion) return;
@@ -57,13 +104,9 @@ export function Opening({ children, chapters }: { children: ReactNode; chapters:
         && new URLSearchParams(location.search).get('view') !== 'still';
       if (allowWorld) range.dataset.camera = 'enabled';
       const resetMode = !allowWorld ? requestAnimationFrame(() => setMode('still')) : 0;
-      const name = range.querySelectorAll('.query-name b');
-      const portrait = range.querySelector('.query-portrait img');
-      const actions = range.querySelector('.query-actions');
       const stops = stationOrder.map(name => range.querySelector<HTMLElement>(`[data-query-stop="${name}"]`));
       let offsets: number[] = [];
       const motion = frame.current;
-      let intro = false;
       let paintRequest = 0;
       let loadRequest = 0;
       let idleRequest = 0;
@@ -93,7 +136,7 @@ export function Opening({ children, chapters }: { children: ReactNode; chapters:
         setMode('loading');
       };
       const pointer = (event: PointerEvent) => {
-        if (event.pointerType === 'touch' || intro || motion.progress > .12) return;
+        if (event.pointerType === 'touch' || finishEntrance || motion.progress > .12) return;
         resetPointer?.kill();
         motion.pointerX = (event.clientX / viewport.clientWidth - .5) * 2;
         motion.pointerY = (event.clientY / viewport.clientHeight - .5) * 2;
@@ -104,11 +147,6 @@ export function Opening({ children, chapters }: { children: ReactNode; chapters:
         resetPointer = gsap.to(motion, { pointerX: 0, pointerY: 0, duration: .55, ease: 'power3.out', onUpdate: publish });
       };
 
-      const entrance = gsap.timeline({
-        paused: true,
-        defaults: { ease: 'power4.out', clearProps: 'transform,opacity' },
-        onComplete: () => { intro = false; range.dataset.entrance = 'complete'; },
-      });
       const move = (distance: number) => {
         if (!allowWorld || offsets.length < 2) return;
         const about = offsets[0];
@@ -121,8 +159,10 @@ export function Opening({ children, chapters }: { children: ReactNode; chapters:
         if (index < 0) motion.journey = -1;
         else if (index === offsets.length - 1) motion.journey = index;
         else {
-          const amount = (distance - offsets[index]) / (offsets[index + 1] - offsets[index]);
-          motion.journey = index + gsap.utils.clamp(0, 1, (amount - .46) / .54);
+          const next = offsets[index + 1];
+          const exit = parseFloat(stops[index]?.style.getPropertyValue('--port-exit-distance') ?? '');
+          const runway = exit > 0 ? exit : (next - offsets[index]) * .54;
+          motion.journey = index + gsap.utils.clamp(0, 1, (distance - (next - runway)) / runway);
         }
         viewport.dataset.heroControls = distance < about * .85 ? 'visible' : 'hidden';
         publish();
@@ -133,7 +173,7 @@ export function Opening({ children, chapters }: { children: ReactNode; chapters:
         end: 'bottom bottom',
         onUpdate(self) {
           if (self.progress > .015) {
-            if (intro) entrance.progress(1);
+            finishEntrance?.();
             showWorld();
           }
           move(self.scroll() - self.start);
@@ -150,22 +190,6 @@ export function Opening({ children, chapters }: { children: ReactNode; chapters:
         },
       });
 
-      if (!window.location.hash && scroll.progress < .012
-        && range.dataset.entrance === 'pending') {
-        intro = true;
-        gsap.set(name[0], { xPercent: -110 });
-        gsap.set(name[1], { xPercent: 110 });
-        gsap.set(portrait, { yPercent: 113 });
-        gsap.set(actions, { opacity: 0, y: 12 });
-        entrance.to(name[0], { xPercent: 0, duration: .82 }, 0)
-          .to(name[1], { xPercent: 0, duration: .82 }, 0)
-          .to(portrait, { yPercent: 0, duration: 1.03 }, .90)
-          .to(actions, { opacity: 1, y: 0, duration: .54 }, 1.75);
-        range.dataset.entrance = 'playing';
-        entrance.play();
-      } else {
-        range.dataset.entrance = 'complete';
-      }
       loadRequest = window.setTimeout(() => {
         if (window.requestIdleCallback) idleRequest = window.requestIdleCallback(showWorld, { timeout: 800 });
         else showWorld();
@@ -184,9 +208,7 @@ export function Opening({ children, chapters }: { children: ReactNode; chapters:
         viewport.removeEventListener('pointermove', pointer);
         viewport.removeEventListener('pointerleave', reset);
         resetPointer?.kill();
-        entrance.revert();
         scroll.kill();
-        gsap.set([name[0], name[1], portrait, actions], { clearProps: 'transform,opacity' });
         Object.assign(motion, { progress: 0, journey: -1, pointerX: 0, pointerY: 0 });
         for (const property of ['--query-progress', '--query-x', '--query-y', '--query-journey-progress']) viewport.style.removeProperty(property);
         delete viewport.dataset.progress;
@@ -197,6 +219,7 @@ export function Opening({ children, chapters }: { children: ReactNode; chapters:
       };
     });
     context.add('(prefers-reduced-motion: reduce)', () => {
+      markEntranceComplete();
       const reset = window.requestAnimationFrame(() => setMode('still'));
       return () => window.cancelAnimationFrame(reset);
     });

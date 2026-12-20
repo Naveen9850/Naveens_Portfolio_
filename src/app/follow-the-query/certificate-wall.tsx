@@ -23,7 +23,7 @@ export function CertificateWall() {
     <ul className="port-grid port-plaque-grid">
       {credentials.map((item, index) => {
         const Icon = icons[index] ?? ShieldCheck;
-        return <li key={item.title} hidden={filter !== 'All' && item.category !== filter} data-port-reveal
+        return <li key={item.title} hidden={filter !== 'All' && item.category !== filter}
           className="port-glass port-plaque">
           <span className="port-icon"><Icon size={25} aria-hidden="true" /></span>
           <h3>{item.title}</h3>

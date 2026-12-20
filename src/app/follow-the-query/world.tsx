@@ -44,7 +44,7 @@ const stationCameras = [
   { eye: [-.12, 2.16, 4.85], look: [.12, .52, -.5], fov: 55 },
   { eye: [.50, 1.79, 4.0], look: [.13, 1.58, 0], fov: 43 },
   { eye: [-.35, 1.97, 4.85], look: [.12, .81, 0], fov: 52 },
-  { eye: [.02, 1.59, 4.45], look: [0, .86, 0], fov: 43 },
+  { eye: [.02, 1.59, 4.45], look: [0, 1.57, 0], fov: 43 },
 ].map(({ eye, look, fov }, index) => ({
   eye: new Vector3(eye[0], eye[1], eye[2] + stationDepth(index)),
   look: new Vector3(look[0], look[1], look[2] + stationDepth(index)),

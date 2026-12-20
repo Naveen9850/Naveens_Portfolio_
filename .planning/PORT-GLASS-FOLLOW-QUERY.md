@@ -22,3 +22,13 @@ The contact form builds a `mailto:` draft and the visitor sends it from their ma
 The glass layer uses the existing 3D renderer as its backdrop. The desktop glass uses a 6px blur. Smaller viewports use translucent surfaces to reduce compositing work. Reveal timing follows in-section scroll distance. Decorative tickers and pulses suspend off screen and respect reduced motion. The optional particle layer was skipped to limit animation overhead.
 
 Certificate files, official credential URLs, certificate years and two issuers are still missing. Calendar dates for the short-term AIMER Society / APSCHE internship and Innovation Club leadership remain unavailable. Legacy project-specific links and any additional measured outcomes can be incorporated when provided.
+
+## Pinned section handoffs
+
+After the hero, each section pins below the navigation while native scroll advances its entrance, reading space and exit. The heading leads the entrance. During the exit the heading slides left, the panel recedes to the right, and a light sweep marks the handoff. The outgoing scene clears before the next one enters. Taller panels reveal their remaining content within the pinned frame. The existing camera advances during the exit corridor, and reversing scroll reverses all the motion. Reduced-motion and no-JavaScript visitors use the document layout. Who Am I uses one centered biography card.
+
+Contact releases its pin into the footer after the reading portion. The final camera framing places the ring below the heading, and the shorter desktop form keeps the submit action in the initial frame.
+
+## Hero entrance restoration
+
+The original Field Studio checkpoint provided the `power4.out` easing and the name, portrait, then controls sequence. The desktop fallback introduced in `9e77866` painted the chapter backdrop over the sticky hero until WebGL started loading. The hero now stays above that backdrop during the entrance. React development effect replay and slower hydration could also invalidate the previous first-paint marker, and `#query-top` was treated as a chapter deep link. The entrance now uses a single GSAP timeline with mount-local completion and no dependency on WebGL loading. Chapter links and reduced-motion visits show their settled content immediately.

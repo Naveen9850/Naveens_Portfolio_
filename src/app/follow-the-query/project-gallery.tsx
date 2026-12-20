@@ -36,7 +36,7 @@ export function ProjectGallery({ projects }: { projects: readonly Project[] }) {
         const shot = item.images[0];
         const isFeatured = item === featured;
         return <article className={`port-glass port-project-card ${isFeatured ? 'port-featured' : ''}`}
-          data-port-reveal data-port-tilt key={item.slug} id={`gallery-${item.slug}`}
+          data-port-tilt key={item.slug} id={`gallery-${item.slug}`}
           onPointerEnter={() => { if (index < 3) window.dispatchEvent(new CustomEvent(focusProjectEvent, { detail: index })); }}>
           <div className="port-project-copy">
             <div className="port-project-top">

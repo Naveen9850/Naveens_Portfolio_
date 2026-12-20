@@ -16,9 +16,94 @@ async function goToStation(page: Page, stop: string) {
   await page.locator(`#query-${stop}`).evaluate(node => node.scrollIntoView({ block: 'start', behavior: 'instant' }));
 }
 
+for (const viewport of [sizes[0], sizes[3]]) {
+  test(`${viewport.name} hero entrance plays on a fresh load and hard refresh`, async ({ browser, baseURL }, testInfo) => {
+    const context = await browser.newContext({
+      baseURL, viewport, reducedMotion: 'no-preference',
+      ...(viewport.name === 'mobile' ? { isMobile: true, hasTouch: true } : {}),
+    });
+    try {
+      const page = await context.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.addInitScript(() => {
+        const frames: string[] = [];
+        Object.defineProperty(window, 'heroFrames', { value: frames });
+        const style = (selector: string) => getComputedStyle(document.querySelector(selector)!);
+        const pose = (selector: string) => {
+          const transform = style(selector).transform;
+          return new DOMMatrixReadOnly(transform === 'none' ? undefined : transform);
+        };
+        const record = () => {
+          const state = document.querySelector('.query-opening')?.getAttribute('data-entrance');
+          if (state && document.querySelector('.query-actions')) {
+            const first = pose('.query-name-given b').m41;
+            const last = pose('.query-name-family b').m41;
+            const rise = pose('.query-portrait img').m42;
+            const support = ['.query-role', '.query-nav', '.query-actions'].map(selector => +style(selector).opacity);
+            let frame: string | undefined;
+            if (state === 'pending' && ['.query-name b', '.query-portrait img', '.query-nav'].every(selector => style(selector).visibility === 'hidden')) frame = 'empty';
+            else if (state === 'playing' && support.every(opacity => opacity === 0)) {
+              if (last - Math.abs(first) > 1 && rise >= innerHeight - 1 && !frames.includes('first-name')) frames.push('first-name');
+              if (first > -innerWidth * .35 && last > 1 && last < innerWidth * .5 && rise >= innerHeight - 1) {
+                const stillCamera = document.querySelector('.query-opening[data-camera="enabled"] > .query-stage[data-world="still"]');
+                frame = stillCamera && !(+style('.query-stage').zIndex > +style('.query-chapters').zIndex) ? 'covered' : 'both-names';
+              }
+              else if (Math.abs(first) < 1 && Math.abs(last) < 1 && rise > 3 && rise < innerHeight * .65) frame = 'portrait';
+            } else if (state === 'playing' && Math.abs(rise) < 1 && support.every(opacity => opacity > 0 && opacity < 1)) frame = 'support';
+            else if (state === 'complete' && first === 0 && last === 0 && rise === 0 && support.every(opacity => opacity === 1)) frame = 'settled';
+            if (frame && !frames.includes(frame)) frames.push(frame);
+          }
+          if (!frames.includes('settled')) requestAnimationFrame(record);
+        };
+        requestAnimationFrame(record);
+      });
+
+      const verify = async (load: string) => {
+        if (process.env.QUERY_ENTRANCE_CAPTURE) {
+          for (const frame of ['both-names', 'portrait', 'settled']) {
+            await page.waitForFunction(phase => Reflect.get(window, 'heroFrames')?.includes(phase), frame);
+            await page.screenshot({ path: testInfo.outputPath(`${load}-${frame}.png`) });
+          }
+        }
+        await page.waitForFunction(() => Reflect.get(window, 'heroFrames')?.includes('settled'));
+        await expect(page.locator('.query-opening')).toHaveAttribute('data-entrance', 'complete');
+        const frames: string[] = await page.evaluate(() => Reflect.get(window, 'heroFrames'));
+        expect(frames.filter(frame => frame !== 'empty')).toEqual(['first-name', 'both-names', 'portrait', 'support', 'settled']);
+        await expect(page.locator('.query-name')).toBeInViewport();
+        await expect(page.locator('.query-nav')).toBeInViewport();
+      };
+
+      // Keep the server-rendered page visible long enough to reproduce the old hydration cutoff.
+      let releaseScripts!: () => void;
+      const release = new Promise<void>(resolve => { releaseScripts = resolve; });
+      const scripts = '**/_next/static/**/*.js';
+      await page.route(scripts, async route => { await release; await route.continue(); });
+      try {
+        await page.goto(route, { waitUntil: 'commit' });
+        await page.waitForFunction(() => Reflect.get(window, 'heroFrames')?.includes('empty'));
+        if (process.env.QUERY_ENTRANCE_CAPTURE) await page.screenshot({ path: testInfo.outputPath('fresh-empty.png') });
+        await page.waitForTimeout(2400);
+      } finally {
+        releaseScripts();
+      }
+      await verify('fresh');
+
+      await page.unroute(scripts);
+      await page.evaluate(() => history.replaceState(null, '', '#query-top'));
+      const session = await context.newCDPSession(page);
+      await Promise.all([page.waitForEvent('domcontentloaded'), session.send('Page.reload', { ignoreCache: true })]);
+      await verify('reload');
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
 for (const { name, width, height } of sizes) {
   for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-    test(`${name} corridor with ${reducedMotion}`, async ({ browser, baseURL }) => {
+    test(`${name} corridor with ${reducedMotion}`, async ({ browser, baseURL }, testInfo) => {
       const context = await browser.newContext({
         baseURL, viewport: { width, height }, reducedMotion,
         ...(name === 'mobile' ? { isMobile: true, hasTouch: true } : {}),
@@ -30,7 +115,7 @@ for (const { name, width, height } of sizes) {
         expect((await page.goto(route))?.ok()).toBeTruthy();
         const live = width > 640 && reducedMotion === 'no-preference';
         if (reducedMotion === 'no-preference') {
-          await expect(page.locator('.query-opening')).toHaveAttribute('data-entrance', 'complete');
+          await expect(page.locator('.query-opening')).toHaveAttribute('data-entrance', 'complete', { timeout: 15_000 });
         }
         if (live) {
           await expect(page.locator('[data-world="live"] canvas')).toHaveCount(1, { timeout: 15_000 });
@@ -49,10 +134,11 @@ for (const { name, width, height } of sizes) {
           const nav = await page.locator('.query-nav').boundingBox();
           expect(box?.y).toBeGreaterThanOrEqual(nav?.height ?? 0);
           if (index > 0) await expect(heading.locator('..')).toHaveCSS('opacity', '1');
-          if (process.env.QUERY_PORT_CAPTURE) {
+          if (process.env.QUERY_PORT_CAPTURE || process.env.QUERY_MOTION_CAPTURE) {
             const label = reducedMotion === 'reduce' ? `${name}-reduced` : name;
+            const file = `${label}-${stop === 'top' ? 'hero' : stop}.jpg`;
             await page.screenshot({
-              path: `docs/port/after/${label}-${stop === 'top' ? 'hero' : stop}.jpg`,
+              path: process.env.QUERY_MOTION_CAPTURE ? testInfo.outputPath(file) : `docs/port/after/${file}`,
               type: 'jpeg',
               quality: 85,
             });
@@ -73,6 +159,10 @@ test('navigation, cases, résumé facts, certificates and contact work with redu
   await page.setViewportSize({ width: 900, height: 844 });
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto(route);
+  const about = page.locator('#query-about');
+  await expect(about.getByRole('img')).toHaveCount(0);
+  await expect(about.getByText('AI/ML Engineer', { exact: true })).toHaveCount(0);
+  await expect(page.locator('.query-chapters')).not.toHaveAttribute('data-port-cinema', '');
   const menu = page.locator('.query-nav details');
   await menu.getByText('Sections', { exact: true }).click();
   await menu.getByRole('link', { name: 'Technical Skills' }).click();
@@ -129,14 +219,13 @@ test('navigation, cases, résumé facts, certificates and contact work with redu
   expect(axe.violations.map(issue => ({ id: issue.id, nodes: issue.nodes.map(node => node.target) }))).toEqual([]);
 });
 
-test('glass cards reveal, tilt and reset while the skill ticker can be paused', async ({ browser, baseURL }) => {
+test('pinned scenes hand off in place and reverse with native scroll', async ({ browser, baseURL }, testInfo) => {
   const context = await browser.newContext({ baseURL, viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
   try {
     const page = await context.newPage();
     await page.goto(route);
     await expect(page.locator('[data-world="live"] canvas')).toHaveCount(1, { timeout: 15_000 });
     const skill = page.locator('.port-skill-card').first();
-    await expect(skill).toHaveAttribute('data-port-reveal', 'pending');
     const ticker = page.locator('.port-tickers');
     await ticker.scrollIntoViewIfNeeded();
     await expect(ticker).toHaveAttribute('data-port-onstage', 'true');
@@ -145,10 +234,63 @@ test('glass cards reveal, tilt and reset while the skill ticker can be paused', 
     await page.getByRole('button', { name: 'Play skill tickers' }).click();
     await expect(ticker).toHaveAttribute('data-port-paused', 'false');
 
+    const scene = page.locator('#query-about');
+    const pin = scene.locator('.port-pin');
+    const name = scene.locator('.port-section-head');
+    const panel = scene.locator('.port-scene-panel');
+    const bounds = await scene.evaluate(section => {
+      const pin = section.querySelector('.port-pin')!;
+      const styles = getComputedStyle(section);
+      const start = section.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(pin).top);
+      const entry = parseFloat(styles.getPropertyValue('--port-entry-distance'));
+      const exit = parseFloat(styles.getPropertyValue('--port-exit-distance'));
+      return { start, entry, exit, end: start + parseFloat(styles.getPropertyValue('--port-travel')) };
+    });
+    const scrollToPosition = (top: number) => page.evaluate(value => scrollTo({ top: value, behavior: 'instant' }), top);
+    const sample = () => pin.evaluate(node => Math.round(node.getBoundingClientRect().top));
+    const opacity = (node: HTMLElement | SVGElement) => Number(getComputedStyle(node).opacity);
+
+    await scrollToPosition(bounds.start + bounds.entry * .2);
+    await expect(scene).toHaveAttribute('data-port-phase', 'enter');
+    await expect.poll(() => name.evaluate(opacity)).toBeGreaterThan(.1);
+    await expect(panel).toHaveCSS('opacity', '0');
+    const pinnedAt = await sample();
+
+    await goToStation(page, 'about');
+    await expect(scene).toHaveAttribute('data-port-phase', 'read');
+    await expect(name).toHaveCSS('opacity', '1');
+    await expect(panel).toHaveCSS('opacity', '1');
+    expect(await sample()).toBe(pinnedAt);
+
+    await scrollToPosition(bounds.end - bounds.exit * .8);
+    await expect(scene).toHaveAttribute('data-port-phase', 'exit');
+    await expect.poll(() => name.evaluate(opacity)).toBeLessThan(.9);
+    await expect(panel).toHaveCSS('opacity', '1');
+    expect(await sample()).toBe(pinnedAt);
+
+    await scrollToPosition(bounds.end - bounds.exit * .36);
+    await expect(name).toHaveCSS('opacity', '0');
+    await expect.poll(() => panel.evaluate(opacity)).toBeLessThan(.8);
+    await expect.poll(() => panel.evaluate(opacity)).toBeGreaterThan(.08);
+    expect(await sample()).toBe(pinnedAt);
+    if (process.env.QUERY_MOTION_CAPTURE) {
+      await page.screenshot({ path: testInfo.outputPath('about-exit.jpg'), type: 'jpeg' });
+    }
+
+    await scrollToPosition(bounds.end - 12);
+    await expect(panel).toHaveCSS('opacity', '0');
+    await expect(page.locator('#query-academic')).toHaveAttribute('data-port-phase', 'before');
+    await scrollToPosition(bounds.end + 105);
+    await expect(page.locator('#query-academic')).toHaveAttribute('data-port-phase', 'enter');
+    await expect(scene).toHaveAttribute('data-port-phase', 'after');
+
+    await goToStation(page, 'about');
+    await expect(name).toHaveCSS('opacity', '1');
+    await expect(panel).toHaveCSS('opacity', '1');
+
     await goToStation(page, 'skills');
     await expect(ticker).toHaveAttribute('data-port-onstage', 'false');
-    await expect(skill).toHaveAttribute('data-port-reveal', 'visible');
-    await expect(skill).toHaveCSS('opacity', '1');
+    await expect(page.locator('#query-skills')).toHaveAttribute('data-port-phase', 'read');
     await skill.hover({ position: { x: 23, y: 27 } });
     await expect.poll(() => skill.evaluate(node => (node as HTMLElement).style.getPropertyValue('--port-rx'))).not.toBe('');
     await expect(page.locator('.port-glow')).toHaveAttribute('data-port-glow', 'visible');
@@ -157,6 +299,13 @@ test('glass cards reveal, tilt and reset while the skill ticker can be paused', 
 
     await goToStation(page, 'work');
     await expect(page.locator('.query-stage')).toHaveAttribute('data-screens', 'ready');
+    const work = page.locator('#query-work');
+    const workTitle = work.locator('.port-section-head');
+    const workY = Math.round((await workTitle.boundingBox())!.y);
+    await page.evaluate(() => scrollBy({ top: 260, behavior: 'instant' }));
+    await expect(work).toHaveAttribute('data-port-phase', 'read');
+    await expect.poll(() => work.evaluate(section => parseFloat(section.style.getPropertyValue('--port-read-y')))).toBeLessThan(-180);
+    expect(Math.round((await workTitle.boundingBox())!.y)).toBe(workY);
     await expect(page.locator('.query-nav')).toHaveAttribute('data-port-scrolled', 'true');
     const scrollTop = page.getByRole('link', { name: 'Scroll to top' });
     await expect(scrollTop).toBeInViewport();
@@ -165,6 +314,47 @@ test('glass cards reveal, tilt and reset while the skill ticker can be paused', 
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   } finally {
     await context.close();
+  }
+});
+
+test('contact keeps its heading and form clear of the footer', async ({ browser, baseURL }, testInfo) => {
+  for (const viewport of [{ width: 1536, height: 740 }, { width: 390, height: 844 }]) {
+    const context = await browser.newContext({ baseURL, viewport, reducedMotion: 'no-preference' });
+    try {
+      const page = await context.newPage();
+      await page.goto(route + '#query-contact');
+      const contact = page.locator('#query-contact');
+      await expect(contact).toHaveAttribute('data-port-phase', 'read');
+      const heading = contact.getByRole('heading', { name: 'Let’s connect' });
+      await expect(heading).toBeInViewport();
+      await expect(heading.locator('..', {})).toHaveCSS('opacity', '1');
+      const submit = contact.getByRole('button', { name: 'Prepare email' });
+
+      if (viewport.width < 901) {
+        await contact.evaluate(section => {
+          const pin = section.querySelector<HTMLElement>('.port-pin')!;
+          const window = section.querySelector<HTMLElement>('.port-scene-window')!;
+          const content = section.querySelector<HTMLElement>('.port-scene-content')!;
+          const entry = parseFloat(section.style.getPropertyValue('--port-entry-distance'));
+          const top = section.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(pin).top);
+          scrollTo({ top: top + entry + Math.max(0, content.offsetHeight - window.clientHeight) + 4, behavior: 'instant' });
+        });
+      }
+
+      await expect(submit).toBeInViewport();
+      const footer = page.locator('.port-footer');
+      const footerTop = (await footer.boundingBox())!.y;
+      expect(footerTop).toBeGreaterThanOrEqual(viewport.height - 1);
+      expect(await submit.evaluate(button => {
+        const box = button.getBoundingClientRect();
+        return button.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+      })).toBe(true);
+      if (process.env.QUERY_MOTION_CAPTURE) {
+        await page.screenshot({ path: testInfo.outputPath(`contact-clear-${viewport.width}.jpg`), type: 'jpeg' });
+      }
+    } finally {
+      await context.close();
+    }
   }
 });
 
