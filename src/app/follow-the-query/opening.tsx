@@ -18,6 +18,7 @@ const prepareEntrance = `(() => {
 })();`;
 
 export type OpeningFrame = { progress: number; journey: number; pointerX: number; pointerY: number };
+const stationOrder = ['about', 'study', 'skills', 'projects', 'experience', 'certificates', 'contact'];
 
 class WorldBoundary extends Component<{ children: ReactNode; onFailure: () => void }, { failed: boolean }> {
   state = { failed: false };
@@ -53,7 +54,7 @@ export function Opening({ children, chapters }: { children: ReactNode; chapters:
       const name = range.querySelectorAll('.query-name b');
       const portrait = range.querySelector('.query-portrait img');
       const actions = range.querySelector('.query-actions');
-      const stops = Array.from(range.querySelectorAll<HTMLElement>('[data-query-stop]'));
+      const stops = stationOrder.map(name => range.querySelector<HTMLElement>(`[data-query-stop="${name}"]`));
       let offsets: number[] = [];
       const motion = frame.current;
       let intro = false;
@@ -114,11 +115,11 @@ export function Opening({ children, chapters }: { children: ReactNode; chapters:
         let index = offsets.findIndex((offset, i) => i > 0 && offset > distance) - 1;
         if (distance >= offsets[offsets.length - 1]) index = offsets.length - 1;
         if (distance < about) index = -1;
-        if (index < 1) motion.journey = -1;
-        else if (index === offsets.length - 1) motion.journey = index - 1;
+        if (index < 0) motion.journey = -1;
+        else if (index === offsets.length - 1) motion.journey = index;
         else {
           const amount = (distance - offsets[index]) / (offsets[index + 1] - offsets[index]);
-          motion.journey = index - 1 + gsap.utils.clamp(0, 1, (amount - .25) / .75);
+          motion.journey = index + gsap.utils.clamp(0, 1, (amount - .46) / .54);
         }
         viewport.dataset.heroControls = distance < about * .85 ? 'visible' : 'hidden';
         publish();
@@ -136,7 +137,7 @@ export function Opening({ children, chapters }: { children: ReactNode; chapters:
         },
         onRefresh(self) {
           const start = range.getBoundingClientRect().top;
-          offsets = stops.map(stop => stop.getBoundingClientRect().top - start);
+          offsets = stops.map(stop => (stop?.getBoundingClientRect().top ?? start) - start);
           move(self.scroll() - self.start);
         },
       });

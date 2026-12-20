@@ -3,7 +3,7 @@
 import { useTexture } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { Suspense, useEffect, useRef, useState, type RefObject } from 'react';
-import { MathUtils, SRGBColorSpace, type Group } from 'three';
+import { SRGBColorSpace, type Group } from 'three';
 import { skillEvent } from './interactions';
 import { queryFrameEvent, type OpeningFrame } from './opening';
 
@@ -75,57 +75,13 @@ function Artwork({ image }: { image: string }) {
   return <mesh position={[0, .01, .113]}><planeGeometry args={[2.86, 1.45]} /><meshBasicMaterial map={texture} toneMapped={false} /></mesh>;
 }
 
-function BookingSeats({ frame }: { frame: RefObject<OpeningFrame> }) {
-  const hinges = useRef<Group[]>([]);
-  useFrame(() => {
-    hinges.current.forEach((seat, i) => {
-      seat.rotation.x = MathUtils.lerp(-.95, .07, MathUtils.smoothstep(frame.current.journey, 4.38 + i * .08, 4.86 + i * .08));
-    });
-  });
-  return (
-    <group position={[.3, 0, stationDepth(5) + 1.3]}>
-      {[-1, 1].map((side, index) => (
-        <group key={side} position={[side * 1.12, 0, 0]}>
-          <mesh position={[0, .45, -.15]}>
-            <boxGeometry args={[.47, .84, .15]} /><meshStandardMaterial color={pewter} roughness={.5} />
-          </mesh>
-          <group position={[0, .39, -.06]} ref={seat => { if (seat) hinges.current[index] = seat; }}>
-            <mesh position={[0, 0, .21]}>
-              <boxGeometry args={[.48, .09, .48]} /><meshStandardMaterial color={bone} roughness={.63} />
-            </mesh>
-          </group>
-        </group>
-      ))}
-    </group>
-  );
-}
-
-function InferenceAperture({ frame }: { frame: RefObject<OpeningFrame> }) {
-  const pass = useRef<Group>(null);
-  useFrame(() => {
-    if (pass.current) pass.current.position.y = .94 + MathUtils.smoothstep(frame.current.journey, 5.28, 6.06) * 1.18;
-  });
-  return (
-    <group position={[.3, 0, stationDepth(6) + .63]}>
-      {[-1, 1].map(side => (
-        <mesh key={side} position={[side * 1.77, 1.28, 0]} rotation={[0, side * -.3, side * .13]}>
-          <boxGeometry args={[.08, 2.41, .22]} /><meshStandardMaterial color={violet} metalness={.42} roughness={.37} />
-        </mesh>
-      ))}
-      <group ref={pass}>
-        <mesh position={[0, 0, .015]}><boxGeometry args={[3.36, .009, .01]} /><meshBasicMaterial color={tracer} transparent opacity={.72} /></mesh>
-      </group>
-    </group>
-  );
-}
-
 function Surface({ index, image }: { index: number; image: string }) {
   const terminal = useRef<Group>(null);
   useFrame(({ size }) => {
     terminal.current?.scale.setScalar(size.width / size.height < .64 ? .83 : 1);
   });
   return (
-    <group ref={terminal} position={[.32, 1.42, stationDepth(index)]}>
+    <group ref={terminal} position={[(index - 1) * 2.8, 1.63 - index * .13, stationDepth(3) - index * .72]} rotation={[0, (1 - index) * .28, 0]}>
       <mesh position={[0, -.98, -.26]}>
         <boxGeometry args={[1.12, .88, .42]} /><meshStandardMaterial color={ink} metalness={.28} roughness={.5} />
       </mesh>
@@ -145,7 +101,7 @@ export function Stations({ frame }: { frame: RefObject<OpeningFrame> }) {
   const [projectTextures, setProjectTextures] = useState(false);
   useEffect(() => {
     const approach = () => {
-      if (frame.current.journey < 2.8) return;
+      if (frame.current.journey < 2.1) return;
       setProjectTextures(true);
       window.removeEventListener(queryFrameEvent, approach);
     };
@@ -157,9 +113,7 @@ export function Stations({ frame }: { frame: RefObject<OpeningFrame> }) {
     <>
       {[.56, .86, 1.24].map((height, index) => <Milestone key={height} index={index} height={height} />)}
       <SkillSystem />
-      {projectTextures && screens.map((image, index) => <Surface key={image} index={index + 4} image={image} />)}
-      <BookingSeats frame={frame} />
-      <InferenceAperture frame={frame} />
+      {projectTextures && screens.map((image, index) => <Surface key={image} index={index} image={image} />)}
       {[7, 8, 9].map(index => (
         <group key={index} position={[index % 2 ? .65 : -.54, .96, stationDepth(index)]}>
           <mesh rotation={[0, index % 2 ? -.24 : .19, .16]}>
@@ -189,3 +143,4 @@ export function Stations({ frame }: { frame: RefObject<OpeningFrame> }) {
     </>
   );
 }
+

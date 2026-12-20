@@ -1,7 +1,7 @@
-import { ArrowUpRight } from 'lucide-react';
-import { archive, cropLabels, eventlyMetrics, projects } from '@/content/projects';
+import { archive, projects } from '@/content/projects';
 import { credentials, earlierEducation, experience, profile } from '@/content/profile';
-import { OpenProject, Skills } from './interactions';
+import { Skills } from './interactions';
+import { ProjectGallery } from './project-gallery';
 
 export const chapterLinks = [
   ['query-top', 'Hero'], ['query-about', 'Who Am I'], ['query-academic', 'Academic Journey'],
@@ -45,33 +45,18 @@ export function Chapters() {
           <Skills />
         </div>
       </section>
-      <section id="query-work" aria-labelledby="query-work-title">
-        {exhibited.map((project, index) => (
-          <article className="query-stop query-project" data-query-stop={project.slug} key={project.slug}>
-            <div className="query-caption">
-              {index === 0 && <h2 id="query-work-title" className="query-section-name">Projects</h2>}
-              <h3>{project.short}</h3>
-              <p>{project.summary}</p>
-              <OpenProject href={(project.demo ?? project.repo)!} name={project.short} />
-              <details>
-                <summary>Project details</summary>
-                <p>{project.contribution}</p>
-                {project.slug === 'evently' && <ul>{eventlyMetrics.map(metric => <li key={metric.label}>{metric.value} {metric.label.toLowerCase()} · {metric.note}</li>)}</ul>}
-                {project.slug === 'plantx' && <p>{cropLabels.join(' · ')}</p>}
-                {project.slug === 'legal-rag' && <p>Legal Q&amp;A returns cited sources. The separate debate workflow runs advocate turns and concludes with judge analysis.</p>}
-                <a href={(project.images.find(image => image.src.includes('confirmation')) ?? project.images[0]).src}
-                  target="_blank" rel="noopener noreferrer">Open full-size screenshot <ArrowUpRight size={14} aria-hidden="true" /></a>
-              </details>
-            </div>
-          </article>
-        ))}
-        <div className="query-stop" data-query-stop="archive">
-          <div className="query-caption">
-            <h3>Other work</h3>
-            <p>Fine-tuned an open-source language model with 4-bit QLoRA and exported GGUF for local inference.</p>
-            <p>{archive[0].title}</p>
-            <OpenProject href={archive[0].demo} name={archive[0].title} />
-          </div>
+      <section id="query-work" className="query-stop query-work-station" data-query-stop="projects" aria-labelledby="query-work-title">
+        <div className="query-station-content">
+          <h2 className="query-station-title" id="query-work-title">Projects</h2>
+          <ProjectGallery projects={exhibited} />
+          <details className="query-all-projects">
+            <summary>View all projects</summary>
+            <ul>
+              {exhibited.map(project => <li key={project.slug}><a href={`/work/${project.slug}`}>{project.title}</a></li>)}
+              <li><a href={archive[0].demo}>{archive[0].title}</a></li>
+              <li><a href="/work/llm-fine-tuning">Domain-Specific LLM Fine-Tuning</a></li>
+            </ul>
+          </details>
         </div>
       </section>
       <section id="query-experience" aria-labelledby="query-experience-title">
