@@ -306,3 +306,20 @@ html:has(.query-page) { scroll-padding-top: 3.65rem; }
     background: linear-gradient(#9f78d8,#dfc7ff) center / 1px 100% no-repeat;
   }
 }
+.port-tickers { position: relative; pointer-events: auto; background: #271736bf; overflow: hidden; }
+.port-ticker { overflow: hidden; border-block: 1px solid #d2aaff37; background: #c9a2f410; }
+.port-ticker-reverse { border-top: 0; background: #7f51ba16; }
+.port-ticker-track, .port-ticker-words { display: flex; width: max-content; align-items: center; }
+.port-ticker-words span { display: inline-flex; gap: 1.15rem; align-items: center; margin-right: 1.15rem;
+  padding-block: .73rem; text-transform: uppercase; font: .68rem var(--port-mono); letter-spacing: .12em; color: var(--port-muted); }
+.port-ticker-words b { color: var(--port-lavender); font-size: .58rem; }
+.port-ticker-control { position: absolute; top: calc(50% - 22px); right: max(.55rem, var(--query-inset)); width: 44px; height: 44px;
+  display: grid; place-items: center; border-radius: 50%; background: #261a36; color: var(--port-lavender); border: 1px solid #d9b2ff84; }
+@media (prefers-reduced-motion: no-preference) {
+  .port-ticker-track { animation: port-marquee 29s linear infinite; animation-play-state: paused; }
+  .port-ticker-reverse .port-ticker-track { animation-direction: reverse; animation-duration: 34s; }
+  .port-tickers[data-port-onstage='true'][data-port-paused='false'] .port-ticker-track { animation-play-state: running; }
+  .port-station:not([data-port-onstage='true']) :is(.port-eyebrow i, .port-live i, .port-recent-node), .port-station:not([data-port-onstage='true']) .port-avatar::before { animation-play-state: paused; }
+}
+@keyframes port-marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .port-ticker-control { display: none; } }

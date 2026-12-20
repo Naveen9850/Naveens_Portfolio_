@@ -10,6 +10,7 @@ import { PortMotion } from './port-motion';
 import { PortFooter } from './port-footer';
 import { PortChips, PortStation } from './port-frame';
 import { PortContactForm } from './port-contact';
+import { PortTickers } from './port-tickers';
 
 export const chapterLinks = [
   ['query-top', 'Hero'], ['query-about', 'Who Am I'], ['query-academic', 'Academic Journey'],
@@ -37,6 +38,7 @@ export function Chapters() {
     <div className="query-chapters">
       <PortMotion />
       <div className="query-hero-distance" aria-hidden="true" />
+      <PortTickers />
       <PortStation id="query-about" stop="about" eyebrow="Behind the code" title="Who Am I">
         <div className="port-about-grid">
           <figure className="port-avatar-card port-glass" data-port-reveal>

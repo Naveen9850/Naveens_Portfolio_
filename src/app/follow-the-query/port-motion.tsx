@@ -12,9 +12,8 @@ export function PortMotion() {
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
     const pointer = matchMedia('(hover: hover) and (pointer: fine)');
     const sections = Array.from(chapters.querySelectorAll<HTMLElement>('.port-station'));
+    const ticker = chapters.querySelector<HTMLElement>('.port-tickers');
     const unrevealed = new Map<HTMLElement, Set<HTMLElement>>();
-    let resizeObserver: ResizeObserver | undefined;
-    let tickerObserver: IntersectionObserver | undefined;
     let frame = 0;
     let pointerFrame = 0;
     let tilted: HTMLElement | null = null;
@@ -50,6 +49,11 @@ export function PortMotion() {
       const { clientX, clientY } = event;
       pointerFrame = requestAnimationFrame(() => {
         pointerFrame = 0;
+        const first = ticker ?? sections[0];
+        if (!first || first.getBoundingClientRect().top > clientY) {
+          leave();
+          return;
+        }
         light.style.translate = `${clientX - 150}px ${clientY - 150}px`;
         light.dataset.portGlow = 'visible';
         const card = target?.closest<HTMLElement>('[data-port-tilt]') ?? null;
@@ -88,30 +92,30 @@ export function PortMotion() {
 
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
-    chapters.addEventListener('pointermove', spotlight, { passive: true });
-    chapters.addEventListener('pointerleave', leave);
+    window.addEventListener('pointermove', spotlight, { passive: true });
+    document.documentElement.addEventListener('pointerleave', leave);
     window.addEventListener('blur', leave);
     motion.addEventListener('change', refreshMotion);
     pointer.addEventListener('change', leave);
-    resizeObserver = new ResizeObserver(schedule);
+    const resizeObserver = new ResizeObserver(schedule);
     resizeObserver.observe(chapters);
-    const ticker = chapters.querySelector<HTMLElement>('.port-tickers');
-    if (ticker) {
-      tickerObserver = new IntersectionObserver(([entry]) => {
-        ticker.dataset.portPlaying = entry.isIntersecting ? 'true' : 'false';
-      });
-      tickerObserver.observe(ticker);
-    }
+    const visibility = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target instanceof HTMLElement) entry.target.dataset.portOnstage = String(entry.isIntersecting);
+      }
+    });
+    if (ticker) visibility.observe(ticker);
+    sections.forEach(section => visibility.observe(section));
     refreshMotion();
     return () => {
       cancelAnimationFrame(frame);
       leave();
-      resizeObserver?.disconnect();
-      tickerObserver?.disconnect();
+      resizeObserver.disconnect();
+      visibility.disconnect();
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
-      chapters.removeEventListener('pointermove', spotlight);
-      chapters.removeEventListener('pointerleave', leave);
+      window.removeEventListener('pointermove', spotlight);
+      document.documentElement.removeEventListener('pointerleave', leave);
       window.removeEventListener('blur', leave);
       motion.removeEventListener('change', refreshMotion);
       pointer.removeEventListener('change', leave);
