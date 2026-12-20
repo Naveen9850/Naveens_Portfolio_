@@ -11,6 +11,22 @@ export const profile = {
   summary: 'I build full-stack products, AI agents, and reliable backend services. I enjoy the work between an idea and a dependable implementation: designing an API, understanding what a model can prove, and testing the edge cases people will actually hit.',
 };
 
+export const portfolioAbout = {
+  location: 'Andhra Pradesh, India',
+  availability: 'Open to opportunities',
+  focus: 'AI agents, RAG & full-stack apps',
+  specialties: ['Python', 'LangGraph', 'LangChain', 'FastAPI', 'React', 'ChromaDB', 'Ollama', 'AWS'],
+  spokenLanguages: ['English (professional)', 'Telugu (native)'],
+};
+
+export const degree = {
+  title: 'B.Tech in Computer Science & Engineering',
+  focus: 'Artificial Intelligence & Machine Learning',
+  institution: 'KKR & KSR Institute of Technology & Sciences',
+  date: '2022–2026',
+  result: '8.71 CGPA',
+};
+
 export const skills = [
   { name: 'AI & LLMs', short: 'AI systems', items: ['RAG', 'LangGraph', 'LangChain', 'Ollama', 'Hugging Face', 'Unsloth', 'QLoRA'] },
   { name: 'Machine Learning & Vision', short: 'Vision', items: ['PyTorch', 'ResNet50', 'Image classification', 'Model evaluation'] },

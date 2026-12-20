@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { Github, Linkedin, Mail, Phone } from 'lucide-react';
+import Image from 'next/image';
+import { Github, Layers3, Linkedin, Mail, Phone } from 'lucide-react';
 import { archive, earlierPortfolioProjects, projects } from '@/content/projects';
-import { earlierEducation, portfolioTimeline, profile } from '@/content/profile';
+import { degree, earlierEducation, portfolioAbout, portfolioTimeline, profile } from '@/content/profile';
 import { CopyEmail, Skills } from './interactions';
 import { ProjectGallery } from './project-gallery';
 import { CertificateWall } from './certificate-wall';
@@ -35,19 +36,30 @@ export function Chapters() {
     <div className="query-chapters">
       <PortMotion />
       <div className="query-hero-distance" aria-hidden="true" />
-      <section id="query-about" className="query-stop query-about" data-query-stop="about" aria-labelledby="query-about-title">
-        <div className="query-station-content">
-          <h2 id="query-about-title" className="query-station-title">Who Am I</h2>
-          <p>{profile.summary}</p>
-          <ul className="query-proof-chips query-chips" aria-label="Profile at a glance">
-            <li>2026 CS graduate</li>
-            <li>3 internships</li>
-            <li>{exhibited.length} featured projects</li>
-            <li>AI &amp; full-stack engineering</li>
-          </ul>
-          <p>I’m looking for full-time AI or full-stack roles and freelance AI work.</p>
+      <PortStation id="query-about" stop="about" eyebrow="Behind the code" title="Who Am I">
+        <div className="port-about-grid">
+          <figure className="port-avatar-card port-glass" data-port-reveal>
+            <div className="port-avatar">
+              <Image src="/media/portfolio-avatar.webp" width={406} height={900} alt="Portrait of Naveen Mustipalli"
+                sizes="(max-width: 760px) 200px, 260px" />
+            </div>
+            <figcaption className="port-badge port-bright"><Layers3 size={16} aria-hidden="true" /> AI/ML Engineer</figcaption>
+          </figure>
+          <article className="port-intro port-glass" data-port-reveal>
+            <h3 className="port-gradient-text">{profile.name}</h3>
+            <p>I’m a 2026 computer science graduate who builds <strong>LLM-powered agents and retrieval systems</strong>, from the FastAPI backend and vector search to the React interface.</p>
+            <p>I’ve fine-tuned open-source models with QLoRA and evaluated prompts for accuracy and reliability. I’m looking for full-time AI or full-stack roles and freelance AI work.</p>
+            <dl className="port-about-facts">
+              <div><dt>CGPA</dt><dd>{degree.result}</dd></div>
+              <div><dt>Location</dt><dd>{portfolioAbout.location}</dd></div>
+              <div><dt>Status</dt><dd className="port-live"><i aria-hidden="true" />{portfolioAbout.availability}</dd></div>
+              <div><dt>Focus</dt><dd>{portfolioAbout.focus}</dd></div>
+            </dl>
+            <PortChips items={portfolioAbout.specialties} />
+            <p className="port-spoken-languages">{portfolioAbout.spokenLanguages.join(' · ')}</p>
+          </article>
         </div>
-      </section>
+      </PortStation>
       <section id="query-academic" className="query-stop query-academic-station" data-query-stop="study" aria-labelledby="query-academic-title">
         <div className="query-station-content">
           <h2 id="query-academic-title" className="query-station-kicker">Academic Journey</h2>

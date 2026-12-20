@@ -267,3 +267,27 @@ html:has(.query-page) { scroll-padding-top: 3.65rem; }
 .port-skill-card .port-meta { font-size: .66rem; color: var(--port-lavender); }
 .port-skill-evidence { display: flex; flex-wrap: wrap; gap: .1rem .75rem; }
 .port-skill-evidence a { display: inline-flex; align-items: center; gap: .26rem; min-height: 44px; font-size: .83rem; text-decoration: underline; }
+.port-about-grid { display: grid; grid-template-columns: minmax(14rem,.7fr) minmax(0,1.3fr); gap: 1.25rem; align-items: start; }
+.port-avatar-card { display: grid; justify-items: center; gap: 1.55rem; align-content: center; padding-block: 2.2rem; }
+.port-avatar { position: relative; width: min(88%, 16rem); aspect-ratio: 1; padding: .2rem; border-radius: 50%; background: var(--port-gradient); box-shadow: var(--port-shadow); }
+.port-avatar::before { position: absolute; inset: -.65rem; border-radius: 50%; border: 1px dashed #cda8fa9a; content: ''; pointer-events: none; }
+.port-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; object-position: 50% 19%; }
+.port-avatar-card figcaption { display: inline-flex; align-items: center; gap: .36rem; }
+.port-intro { display: grid; gap: .8rem; }
+.port-intro h3 { font-size: clamp(1.75rem, 4.1vw, 3.8rem); letter-spacing: -.05em; }
+.port-intro p { max-width: 64ch; }
+.port-intro p strong { color: var(--port-lavender); font-weight: 670; }
+.port-about-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.port-about-facts > div { display: grid; align-content: start; gap: .28rem; border: 1px solid var(--port-border);
+  border-radius: .55rem; background: #21162eaa; padding: .64rem .7rem; }
+.port-about-facts dt { color: var(--port-lavender); font: .71rem var(--port-mono); }
+.port-about-facts dd { font-size: .9rem; }
+.port-live { display: flex; align-items: center; gap: .33rem; color: #a9efc4; }
+.port-live i { flex-shrink: 0; }
+.port-spoken-languages { margin-top: .2rem; font: .73rem var(--port-mono); }
+@media (prefers-reduced-motion: no-preference) { .port-avatar::before { animation: port-spin 24s linear infinite; } }
+@keyframes port-spin { to { transform: rotate(360deg); } }
+@media (max-width: 760px) {
+  .port-about-grid { grid-template-columns: 1fr; }
+  .port-avatar { width: min(68%, 12.5rem); }
+}
