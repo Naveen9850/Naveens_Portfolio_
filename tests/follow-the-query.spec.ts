@@ -129,8 +129,9 @@ for (const { name, width, height } of sizes) {
             if (stop === 'work') await expect(page.locator('.query-stage')).toHaveAttribute('data-screens', 'ready');
           }
           const heading = page.locator(`#query-${stop}`).locator(index === 0 ? 'h1' : 'h2').first();
-          await expect(heading).toBeInViewport();
-          const box = await heading.boundingBox();
+          const title = stop === 'contact' ? page.locator('.port-contact-film') : heading;
+          await expect(title).toBeInViewport();
+          const box = await title.boundingBox();
           const nav = await page.locator('.query-nav').boundingBox();
           expect(box?.y).toBeGreaterThanOrEqual(nav?.height ?? 0);
           if (index > 0) await expect(heading.locator('..')).toHaveCSS('opacity', '1');
@@ -317,6 +318,43 @@ test('pinned scenes hand off in place and reverse with native scroll', async ({ 
   }
 });
 
+for (const { width, height } of [sizes[0], sizes[3]]) {
+  test(`Contact miniature plays on entry and points to email at ${width}px`, async ({ browser, baseURL }, testInfo) => {
+    const context = await browser.newContext({ baseURL, viewport: { width, height }, reducedMotion: 'no-preference' });
+    try {
+      const page = await context.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto('/#query-contact');
+      const contact = page.locator('#query-contact');
+      const film = contact.locator('.port-contact-film');
+      await expect(film).toHaveAttribute('data-film-ready', 'true', { timeout: 15_000 });
+      await expect(film.locator('canvas')).toBeVisible();
+      await expect(contact).toHaveAttribute('data-port-phase', 'read');
+      const start = await page.evaluate(() => scrollY);
+      for (const beat of ['sleep', 'wake', 'jump', 'point']) {
+        await expect(contact).toHaveAttribute('data-contact-beat', beat, { timeout: 20_000 });
+        if (process.env.QUERY_CONTACT_CAPTURE) {
+          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+          await page.screenshot({ path: testInfo.outputPath(`${beat}.jpg`), type: 'jpeg', quality: 90 });
+        }
+        if (beat === 'sleep') await expect(film.locator('.port-contact-sleep')).toHaveCSS('visibility', 'visible');
+      }
+      expect(Math.abs(await page.evaluate(() => scrollY) - start)).toBeLessThan(4);
+      const email = film.getByRole('link', { name: 'Email me' });
+      await expect(email).toBeInViewport();
+      await expect(email).toHaveAttribute('href', /^mailto:/);
+      await film.getByRole('button', { name: 'Replay' }).click();
+      await expect(contact).toHaveAttribute('data-contact-beat', 'sleep');
+      await expect(contact.locator('[data-contact-method="Email"]')).toHaveAttribute('href', /^mailto:/);
+      await expect(contact.locator('[data-contact-method="Phone"]')).toHaveAttribute('href', /^tel:/);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
 test('contact keeps its heading and form clear of the footer', async ({ browser, baseURL }, testInfo) => {
   for (const viewport of [{ width: 1536, height: 740 }, { width: 390, height: 844 }]) {
     const context = await browser.newContext({ baseURL, viewport, reducedMotion: 'no-preference' });
@@ -326,7 +364,8 @@ test('contact keeps its heading and form clear of the footer', async ({ browser,
       const contact = page.locator('#query-contact');
       await expect(contact).toHaveAttribute('data-port-phase', 'read');
       const heading = contact.getByRole('heading', { name: 'Let’s connect' });
-      await expect(heading).toBeInViewport();
+      await expect(heading).toHaveText('Let’s connect.');
+      await expect(contact.locator('.port-contact-film')).toBeInViewport();
       await expect(heading.locator('..', {})).toHaveCSS('opacity', '1');
       const submit = contact.getByRole('button', { name: 'Prepare email' });
 
@@ -337,7 +376,7 @@ test('contact keeps its heading and form clear of the footer', async ({ browser,
           const content = section.querySelector<HTMLElement>('.port-scene-content')!;
           const entry = parseFloat(section.style.getPropertyValue('--port-entry-distance'));
           const top = section.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(pin).top);
-          scrollTo({ top: top + entry + Math.max(0, content.offsetHeight - window.clientHeight) + 4, behavior: 'instant' });
+          scrollTo({ top: top + entry + Math.max(0, content.offsetHeight - window.clientHeight) - 2, behavior: 'instant' });
         });
       }
 
@@ -356,6 +395,15 @@ test('contact keeps its heading and form clear of the footer', async ({ browser,
       await context.close();
     }
   }
+});
+
+test('Contact preserves the title and contact links in the still view', async ({ page }) => {
+  await page.goto('/?view=still#query-contact');
+  const contact = page.locator('#query-contact');
+  await expect(contact.getByRole('heading', { name: 'Let’s connect' })).toHaveCount(1);
+  await expect(contact.locator('.port-contact-film-title')).toBeVisible();
+  await expect(contact.locator('canvas')).toHaveCount(0);
+  await expect(contact.locator('[data-contact-method="Email"]')).toHaveAttribute('href', /^mailto:/);
 });
 
 test('Nemo case study and gallery use local synthetic screenshots', async ({ page, request }) => {

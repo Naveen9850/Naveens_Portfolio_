@@ -8,6 +8,8 @@
 
 For the Follow the Query opening, `assets/blender/make_query_threshold.py` models the blackened pewter threshold with violet ceramic inlays and satin edge caps. Its Meshopt GLB and responsive Blender fallback stills live in `public/media/follow-the-query/`. The opening reuses the approved portrait WebP.
 
+The Contact miniature and type platforms were modeled and animated in Blender against the approved portrait and outfit reference. See `assets/blender/contact-miniature.blend` and `assets/blender/make_contact_film.py`. The locally served studio light map is Greg Zaal's [Studio Small 03](https://polyhaven.com/a/studio_small_03), CC0, resized to 512×256.
+
 The portrait and the legal research, Evently and PlantX screenshots are the owner's supplied assets. Published WebP derivatives are selected from the supplied images, with cropping around the legal project's desktop browser chrome. The résumé derivative removes the phone number from PDF content, normalizes the Plasmid wording, and aligns the PlantX statement with the confirmed classifier. Private source materials remain in `references/`.
 
 | Asset | Source and treatment |

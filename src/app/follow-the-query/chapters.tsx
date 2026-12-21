@@ -9,6 +9,7 @@ import { PortMotion } from './port-motion';
 import { PortFooter } from './port-footer';
 import { PortChips, PortStation } from './port-frame';
 import { PortContactForm } from './port-contact';
+import { ContactFilm } from './contact-film';
 import { PortTickers } from './port-tickers';
 
 export const chapterLinks = [
@@ -103,9 +104,10 @@ export function Chapters() {
       <PortStation id="query-contact" stop="contact" eyebrow="Get in touch" title="Let’s connect" className="port-tinted">
         <div className="port-contact-grid">
           <div className="port-contact-details">
+            <ContactFilm email={profile.email} />
             <p>I’m open to full-time AI and full-stack roles, freelance AI work, and project collaborations.</p>
             <div className="port-contact-links">
-              {contactLinks.map(({ title, href, value, Icon }) => <a className="port-glass" href={href} key={title}>
+              {contactLinks.map(({ title, href, value, Icon }) => <a className="port-glass" href={href} key={title} data-contact-method={title}>
                 <span className="port-icon"><Icon size={20} aria-hidden="true" /></span>
                 <span><span className="port-meta">{title}</span><strong>{value}</strong></span>
               </a>)}

@@ -8,6 +8,7 @@ import '@fontsource-variable/jetbrains-mono';
 import './query.css';
 import './redesign.css';
 import './port.css';
+import './contact-film.css';
 
 export default function FollowTheQuery() {
   return (

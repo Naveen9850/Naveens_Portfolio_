@@ -30,8 +30,12 @@ export function PortMotion() {
     let frame = 0;
     let pointerFrame = 0;
     let onHash = 0;
+    let contactLandingTimer = 0;
     let tilted: HTMLElement | null = null;
     let layoutDirty = true;
+    const landingHash = location.hash;
+    let contactLanding = landingHash === '#query-contact';
+    const landingScene = contactLanding ? scenes.find(({ section }) => section.id === 'query-contact') : undefined;
 
     function measure() {
       for (const scene of scenes) {
@@ -56,6 +60,9 @@ export function PortMotion() {
       frame = 0;
       if (!motion.matches) return;
       if (layoutDirty) measure();
+      if (contactLanding && location.hash === landingHash && landingScene && scrollY < landingScene.start + landingScene.entry) {
+        scrollTo({ top: landingScene.start + landingScene.entry + 2, behavior: 'instant' });
+      }
       const y = scrollY;
       for (const scene of scenes) {
         const { section, entry, exit, hold, read } = scene;
@@ -160,9 +167,25 @@ export function PortMotion() {
 
     // Apply the scrollytelling layout before restoring a direct chapter link.
     configureMotion();
-    if (motion.matches && location.hash) {
-      const target = scenes.find(({ section }) => `#${section.id}` === location.hash)?.section;
-      if (target) onHash = requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    const alignHash = () => {
+      if (!motion.matches || location.hash !== landingHash) return;
+      const target = scenes.find(({ section }) => `#${section.id}` === landingHash)?.section;
+      target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
+    const alignContactAfterLoad = () => {
+      if (contactLanding) alignHash();
+    };
+    const cancelContactLanding = () => { contactLanding = false; };
+    if (motion.matches && landingHash) {
+      onHash = requestAnimationFrame(alignHash);
+      // The browser can restore the native hash before the pinned track sizes settle.
+      if (contactLanding) {
+        if (document.readyState !== 'complete') window.addEventListener('load', alignContactAfterLoad, { once: true });
+        contactLandingTimer = window.setTimeout(cancelContactLanding, 1800);
+        window.addEventListener('pointerdown', cancelContactLanding, { once: true, passive: true });
+        window.addEventListener('wheel', cancelContactLanding, { once: true, passive: true });
+        window.addEventListener('keydown', cancelContactLanding, { once: true });
+      }
     }
 
     const resize = new ResizeObserver(refresh);
@@ -187,6 +210,7 @@ export function PortMotion() {
     return () => {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(onHash);
+      window.clearTimeout(contactLandingTimer);
       leave();
       resize.disconnect();
       visibility.disconnect();
@@ -196,6 +220,10 @@ export function PortMotion() {
       chapters.removeEventListener('focusin', revealFocusedControl);
       document.documentElement.removeEventListener('pointerleave', leave);
       window.removeEventListener('blur', leave);
+      window.removeEventListener('load', alignContactAfterLoad);
+      window.removeEventListener('pointerdown', cancelContactLanding);
+      window.removeEventListener('wheel', cancelContactLanding);
+      window.removeEventListener('keydown', cancelContactLanding);
       motion.removeEventListener('change', configureMotion);
       pointer.removeEventListener('change', leave);
       delete chapters.dataset.portCinema;
